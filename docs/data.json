@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-27T23:04:05Z",
+  "generated_at": "2026-12-27T23:32:18Z",
   "daemon_version": "0.9.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261228-tests-meson-relpath-v1-1-38385f0cca37@siemens.com",
+      "subject": "[PATCH] tests/units/meson.build: use relative path to refer to files",
+      "author": "Adrian Freihofer via qemu development <qemu-devel@nongnu.org>",
+      "date": "Mon, 28 Dec 2026 00:03:54 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261228-tests-meson-relpath-v1-1-38385f0cca37@siemens.com/",
+      "log_file": "logs/20261228-tests-meson-relpath-v1-1-38385f0cca37_siemens.com.txt"
+    },
     {
       "id": "20261227-map-sync-mips-v2-1-084aadaa1438@siemens.com",
       "subject": "[PATCH v2] Define MAP_SYNC and MAP_SHARED_VALIDATE on needed linux systems",
