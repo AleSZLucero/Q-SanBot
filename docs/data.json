@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-27T07:01:22Z",
+  "generated_at": "2026-12-27T07:32:16Z",
   "daemon_version": "0.9.0",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "179835643539.875759.8883092922731268637@10xengineers.ai",
+      "subject": "[PATCH] target/riscv: truncate vector load/store addresses to 32 bits on RV32",
+      "author": "BilalAli10x <bilal.ali@10xengineers.ai>",
+      "date": "Sun, 27 Dec 2026 12:27:15 +0500",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/179835643539.875759.8883092922731268637@10xengineers.ai/",
+      "log_file": "logs/179835643539.875759.8883092922731268637_10xengineers.ai.txt"
+    },
     {
       "id": "20261226233558.17282-1-baptiste.coudurier@gmail.com",
       "subject": "[PATCH 0/6] target/mips: Loongson MMI and EXT fixes",
