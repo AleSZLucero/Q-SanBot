@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-28T14:31:27Z",
+  "generated_at": "2026-12-28T15:03:05Z",
   "daemon_version": "1.0.2",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "179846936839.1086697.10536346900533047019@10xengineers.ai",
+      "subject": "[PATCH] target/riscv: zero-extend rs1 for vclmul.vx and vclmulh.vx",
+      "author": "BilalAli10x <bilal.ali@10xengineers.ai>",
+      "date": "Mon, 28 Dec 2026 19:49:28 +0500",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/179846936839.1086697.10536346900533047019@10xengineers.ai/",
+      "log_file": "logs/179846936839.1086697.10536346900533047019_10xengineers.ai.txt"
+    },
     {
       "id": "179846556051.917580.5052693224497876736@10xengineers.ai",
       "subject": "[PATCH v2] target/riscv: use the RNMI exception vector only for traps from M-mode",
