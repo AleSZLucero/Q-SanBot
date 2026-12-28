@@ -2,6 +2,7 @@
 
 #include <cstdlib>
 #include <fstream>
+#include <string>
 #include <string_view>
 #include <sys/utsname.h>
 
@@ -10,22 +11,65 @@ namespace sanbot::core {
 namespace {
 
 std::string_view trim(std::string_view sv) noexcept {
-    while (!sv.empty() && (sv.front() == ' ' || sv.front() == '\t' || sv.front() == '\r')) {
+    while (!sv.empty() && (sv.front() == ' ' || sv.front() == '\t' || sv.front() == '\r' || sv.front() == '\n')) {
         sv.remove_prefix(1);
     }
-    while (!sv.empty() && (sv.back() == ' ' || sv.back() == '\t' || sv.back() == '\r')) {
+    while (!sv.empty() && (sv.back() == ' ' || sv.back() == '\t' || sv.back() == '\r' || sv.back() == '\n')) {
         sv.remove_suffix(1);
     }
     return sv;
 }
 
+std::string_view strip_inline_comment(std::string_view sv) noexcept {
+    bool in_quotes = false;
+    for (std::size_t i = 0; i < sv.size(); ++i) {
+        if (sv[i] == '"' && (i == 0 || sv[i - 1] != '\\')) {
+            in_quotes = !in_quotes;
+        } else if (sv[i] == '#' && !in_quotes) {
+            return trim(sv.substr(0, i));
+        }
+    }
+    return trim(sv);
+}
+
 std::string unquote(std::string_view sv) {
-    sv = trim(sv);
+    sv = strip_inline_comment(sv);
     if (sv.size() >= 2 && sv.front() == '"' && sv.back() == '"') {
         sv.remove_prefix(1);
         sv.remove_suffix(1);
     }
     return std::string(sv);
+}
+
+bool has_unquoted_closing_bracket(std::string_view sv) noexcept {
+    bool in_quotes = false;
+    for (std::size_t i = 0; i < sv.size(); ++i) {
+        if (sv[i] == '"' && (i == 0 || sv[i - 1] != '\\')) {
+            in_quotes = !in_quotes;
+        } else if (sv[i] == ']' && !in_quotes) {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::string read_toml_value(std::ifstream& file, std::string_view initial_val) {
+    std::string_view clean = strip_inline_comment(initial_val);
+    std::string acc(clean);
+
+    if (!clean.empty() && clean.front() == '[' && !has_unquoted_closing_bracket(clean)) {
+        std::string extra_line;
+        while (std::getline(file, extra_line)) {
+            std::string_view part = strip_inline_comment(extra_line);
+            if (part.empty()) continue;
+            acc.push_back(' ');
+            acc.append(part);
+            if (has_unquoted_closing_bracket(part)) {
+                break;
+            }
+        }
+    }
+    return acc;
 }
 
 std::vector<std::string> parse_string_array(std::string_view sv) {
@@ -72,8 +116,8 @@ std::optional<std::vector<InboxConfig>> load_inboxes(const std::string& path) no
     std::vector<InboxConfig> list;
     std::string line;
     while (std::getline(file, line)) {
-        auto sv = trim(line);
-        if (sv.empty() || sv.front() == '#') continue;
+        auto sv = strip_inline_comment(line);
+        if (sv.empty()) continue;
         if (sv == "[[inbox]]") {
             list.emplace_back();
             continue;
@@ -107,8 +151,8 @@ std::optional<SubsystemsConfig> load_subsystems(const std::string& path) noexcep
     std::string line;
 
     while (std::getline(file, line)) {
-        auto sv = trim(line);
-        if (sv.empty() || sv.front() == '#') continue;
+        auto sv = strip_inline_comment(line);
+        if (sv.empty()) continue;
 
         if (sv == "[defaults]") {
             current = Section::Defaults;
@@ -124,7 +168,7 @@ std::optional<SubsystemsConfig> load_subsystems(const std::string& path) noexcep
         auto eq = sv.find('=');
         if (eq == std::string_view::npos) continue;
         auto key = trim(sv.substr(0, eq));
-        auto val = trim(sv.substr(eq + 1));
+        const std::string val = read_toml_value(file, sv.substr(eq + 1));
 
         if (current == Section::Defaults) {
             if (key == "targets")      cfg.default_targets = parse_string_array(val);
