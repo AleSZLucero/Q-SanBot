@@ -1,0 +1,81 @@
+name: Release Q-PatchRipper Binaries
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release-assets:
+    name: Build qpatchripper (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: linux-x86_64
+            runner: ubuntu-24.04
+          - arch: linux-aarch64
+            runner: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential meson ninja-build pkg-config
+
+      - name: Configure and build portable qpatchripper
+        run: |
+          meson setup build-release \
+            --buildtype=release \
+            -Dstrip=true \
+            -Dcpp_link_args=-static-libstdc++,-static-libgcc
+          ninja -C build-release qpatchripper
+          ldd build-release/qpatchripper
+          ./build-release/qpatchripper --version
+
+      - name: Package portable tarball
+        run: |
+          PKG_DIR="qpatchripper-${{ github.ref_name }}-${{ matrix.arch }}"
+          mkdir -p "${PKG_DIR}/bin" "${PKG_DIR}/share/qpatchripper"
+          cp build-release/qpatchripper "${PKG_DIR}/bin/"
+          cp config/subsystems.toml "${PKG_DIR}/share/qpatchripper/"
+          cp config/lsan_suppressions.txt "${PKG_DIR}/share/qpatchripper/"
+          cp README.md LICENSE "${PKG_DIR}/"
+          tar -czf "${PKG_DIR}.tar.gz" "${PKG_DIR}"
+          sha256sum "${PKG_DIR}.tar.gz" > "${PKG_DIR}.tar.gz.sha256"
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.arch }}
+          path: |
+            qpatchripper-*.tar.gz
+            qpatchripper-*.tar.gz.sha256
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build-release-assets
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.tar.gz
+            dist/*.sha256
