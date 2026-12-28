@@ -43,7 +43,7 @@ std::string prepare_lsan_env(const TestRunConfig& cfg) {
     const fs::path combined_supp = cfg.data_root / "combined_lsan_suppressions.txt";
     write_file_str(combined_supp, merged_supp);
 
-    std::string lsan_env = "LSAN_OPTIONS=print_suppressions=0:exitcode=23";
+    std::string lsan_env = "LSAN_OPTIONS=print_suppressions=0:exitcode=23:fast_unwind_on_malloc=0";
     if (!merged_supp.empty()) {
         lsan_env += ":suppressions=" + combined_supp.string();
     }
@@ -145,7 +145,7 @@ TestRunResult run_sanitized_tests(
     }
 
     const std::vector<std::string> base_san_env = {
-        "ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:print_stacktrace=1:symbolize=1",
+        "ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:print_stacktrace=1:symbolize=1:fast_unwind_on_malloc=0",
         lsan_env,
         "UBSAN_OPTIONS=halt_on_error=1:exitcode=42:print_stacktrace=1",
         cfg.include_slow ? "SPEED=slow" : "SPEED=quick"
