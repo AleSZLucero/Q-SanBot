@@ -10,7 +10,7 @@ User=sanbot
 Group=sanbot
 WorkingDirectory=/opt/sanbot
 
-ExecStart=/opt/sanbot/build/sanbot --daemon --include-slow --push --max-series 4 --jobs 6
+ExecStart=/opt/sanbot/build/sanbot --daemon --include-slow --push --max-series 4 --jobs 2
 
 Restart=always
 RestartSec=30s
@@ -26,7 +26,7 @@ Environment="RUSTUP_HOME=/var/lib/sanbot/.rustup"
 Environment="CARGO_HOME=/var/lib/sanbot/.cargo"
 Environment="PATH=/var/lib/sanbot/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
 Environment="CCACHE_DIR=/var/lib/sanbot/.ccache"
-Environment="CCACHE_MAXSIZE=15G"
+Environment="CCACHE_MAXSIZE=40G"
 Environment="GIT_SSH_COMMAND=ssh -i /var/lib/sanbot/.ssh/id_ed25519 -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
 
 NoNewPrivileges=yes
@@ -44,6 +44,8 @@ ReadWritePaths=/opt/sanbot/docs /opt/sanbot/.sanbot-data /var/lib/sanbot
 Nice=10
 CPUWeight=80
 TasksMax=4096
+MemoryHigh=10G
+MemorySwapMax=14G
 
 StandardOutput=journal
 StandardError=journal
