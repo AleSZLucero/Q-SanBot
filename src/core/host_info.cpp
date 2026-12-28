@@ -70,6 +70,7 @@ HostResources detect_host_resources() noexcept {
     max_mem_jobs = std::max(1, max_mem_jobs);
 
     info.recommended_jobs = std::max(1, std::min(info.cpu_cores, max_mem_jobs));
+    info.full_matrix = (info.cpu_cores >= 16 && info.ram_mib >= 32768);
     return info;
 }
 
