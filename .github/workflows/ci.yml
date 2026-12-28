@@ -38,7 +38,8 @@ jobs:
       - name: Build with -Werror
         run: ninja -C build
 
-      - name: Run self-test and unit tests
+      - name: Run self-test, CLI check, and unit tests
         run: |
           ./build/sanbot --self-test
+          ./build/qpatchripper --version
           meson test -C build --print-errorlogs
