@@ -1,6 +1,7 @@
 #include "core/db.hpp"
 #include "core/logger.hpp"
 
+#include <cctype>
 #include <chrono>
 #include <sstream>
 #include <utility>
@@ -76,6 +77,63 @@ std::vector<std::string> split_csv(const std::string& csv) {
         if (!item.empty()) out.push_back(item);
     }
     return out;
+}
+
+std::string_view extract_clean_title(std::string_view subject) noexcept {
+    while (!subject.empty() && std::isspace(static_cast<unsigned char>(subject.front()))) {
+        subject.remove_prefix(1);
+    }
+    if (subject.starts_with('[')) {
+        const auto close_b = subject.find(']', 1);
+        if (close_b != std::string_view::npos) {
+            subject.remove_prefix(close_b + 1);
+        }
+    }
+    while (!subject.empty() && std::isspace(static_cast<unsigned char>(subject.front()))) {
+        subject.remove_prefix(1);
+    }
+    while (!subject.empty() && std::isspace(static_cast<unsigned char>(subject.back()))) {
+        subject.remove_suffix(1);
+    }
+    return subject;
+}
+
+void mark_superseded_versions(sqlite3* db, const SeriesUpsert& msg,
+                              std::string_view effective_id, std::int64_t now) noexcept {
+    if (msg.version <= 1 || msg.part_index > 1) {
+        return;
+    }
+    const std::string_view new_title = extract_clean_title(msg.subject);
+    if (new_title.size() < 6) {
+        return;
+    }
+
+    const char* sel_sql = R"SQL(
+        SELECT series_id, subject FROM series
+        WHERE author = ?1
+          AND version < ?2
+          AND series_id != ?3
+          AND status IN ('COLLECTING', 'QUEUED');
+    )SQL";
+    StmtGuard guard(prepare_bound(db, sel_sql, msg.author, msg.version, effective_id));
+    if (!guard.get()) return;
+
+    std::vector<std::string> to_supersede;
+    while (sqlite3_step(guard.get()) == SQLITE_ROW) {
+        std::string old_id = col_text(guard.get(), 0);
+        const std::string old_subj = col_text(guard.get(), 1);
+        if (extract_clean_title(old_subj) == new_title) {
+            to_supersede.push_back(std::move(old_id));
+        }
+    }
+
+    for (const auto& old_id : to_supersede) {
+        (void)exec_bound(db,
+            "UPDATE series SET status = 'SUPERSEDED', "
+            "error_summary = 'Superseded by v' || ?1, updated_at = ?2 "
+            "WHERE series_id = ?3;",
+            msg.version, now, old_id);
+    }
 }
 
 std::string make_unthreaded_key(std::string_view author, int version, int total_parts) {
@@ -282,6 +340,8 @@ bool Database::ingest_patch_message(const SeriesUpsert& msg) noexcept {
         exec_sql("ROLLBACK;");
         return false;
     }
+
+    mark_superseded_versions(db_, msg, effective_id, now);
     return exec_sql("COMMIT;");
 }
 
