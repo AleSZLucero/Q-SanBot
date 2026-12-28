@@ -1,0 +1,23 @@
+Series: [PATCH v2 0/6] target/loongarch: Small enhancement about exception
+Base: 90f510207e
+Status: APPLY_FAILED
+
+Applying: target/loongarch: Use local variable for exception index
+Patch failed at 0001 target/loongarch: Use local variable for exception index
+
+error: sha1 information is lacking or useless (target/loongarch/tcg/tlb_helper.c).
+error: could not build fake ancestor
+hint: Use 'git am --show-current-patch=diff' to see the failed patch
+hint: When you have resolved this problem, run "git am --continue".
+hint: If you prefer to skip this patch, run "git am --skip" instead.
+hint: To restore the original branch and stop patching, run "git am --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
+
+--- retry (--ignore-space-change) ---
+error: sha1 information is lacking or useless (target/loongarch/tcg/tlb_helper.c).
+error: could not build fake ancestor
+hint: Use 'git am --show-current-patch=diff' to see the failed patch
+hint: When you have resolved this problem, run "git am --continue".
+hint: If you prefer to skip this patch, run "git am --skip" instead.
+hint: To restore the original branch and stop patching, run "git am --abort".
+hint: Disable this message with "git config set advice.mergeConflict false"
