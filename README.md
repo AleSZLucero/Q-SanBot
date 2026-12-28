@@ -1,17 +1,17 @@
-[![SanBot Automated Sanitizer](https://github.com/AleSZLucero/SanBot/actions/workflows/sanbot-cron.yml/badge.svg)](https://github.com/AleSZLucero/SanBot/actions/workflows/sanbot-cron.yml)
+[![SanBot Automated Sanitizer](https://github.com/AleSZLucero/Q-SanBot/actions/workflows/sanbot-cron.yml/badge.svg)](https://github.com/AleSZLucero/SanBot/actions/workflows/sanbot-cron.yml)
 
 # Q-SanBot
 
 Hi :), `Q-SanBot` is a lightweight C++20 service that tracks lore.kernel.org mailing lists for QEMU and runs dynamic sanitizers on incoming patches and patch series. It also ships `qpatchripper`, your own local Patch-Killer ;) to sanitize uncommitted changes or specific files before sending patches upstream.
 
-**Q-SanBot Page:** [Modern dashboard](https://aleszlucero.github.io/SanBot/index.html) · [Plain-text log index](https://aleszlucero.github.io/SanBot/lore.html)
+**Q-SanBot Page:** [Modern dashboard](https://aleszlucero.github.io/Q-SanBot/index.html) · [Plain-text log index](https://aleszlucero.github.io/Q-SanBot/lore.html)
 
 ## Local CLI: Q-PatchRipper (`qpatchripper`)
 
 Want to catch ASan/LSan/UBSan bugs locally before running `git send-email`? Download the standalone release tarball for Linux (`x86_64` or `aarch64`):
 
 ```bash
-curl -LO https://github.com/AleSZLucero/SanBot/releases/latest/download/qpatchripper-linux-x86_64.tar.gz
+curl -LO https://github.com/AleSZLucero/Q-SanBot/releases/latest/download/qpatchripper-linux-x86_64.tar.gz
 tar -xzf qpatchripper-linux-x86_64.tar.gz
 sudo cp -r qpatchripper-linux-x86_64/{bin,share} /usr/local/
 ```
@@ -58,7 +58,7 @@ So, Q-SanBot automates dynamic sanitizer verification continuously against qemu.
 
 ## Bugs caught in the wild
 
-* **pca954x DeviceState::id memory leak & tree-wide audit:** While running ARM qtests under ASan/LSan on an incoming patch series, SanBot flagged a [13-byte leak in qdev_device_add_from_qdict](https://aleszlucero.github.io/SanBot/logs/20261221093009.906084-1-shubhamachary56821_gmail.com.txt). Tracing that stacktrace uncovered that pca954x_realize() unconditionally overwrote DeviceState::id ("pca954x[...]"), leading to a [fix and a qemu-devel discussion](https://lore.kernel.org/all/CAHDi9to23FmjgpFRoRztBEiZE7UTEmOERz0pbAjBOxytqBNGtg@mail.gmail.com/T/#u) on suspicious DeviceState::id assignments across the tree.
+* **pca954x DeviceState::id memory leak & tree-wide audit:** While running ARM qtests under ASan/LSan on an incoming patch series, SanBot flagged a [13-byte leak in qdev_device_add_from_qdict](https://aleszlucero.github.io/Q-SanBot/logs/20261221093009.906084-1-shubhamachary56821_gmail.com.txt). Tracing that stacktrace uncovered that pca954x_realize() unconditionally overwrote DeviceState::id ("pca954x[...]"), leading to a [fix and a qemu-devel discussion](https://lore.kernel.org/all/CAHDi9to23FmjgpFRoRztBEiZE7UTEmOERz0pbAjBOxytqBNGtg@mail.gmail.com/T/#u) on suspicious DeviceState::id assignments across the tree.
 
 ## Current infrastructure limits :(
 
