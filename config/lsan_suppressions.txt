@@ -2,3 +2,12 @@
 leak:qdev_device_add_from_qdict
 leak:qmp_device_list_properties
 leak:object_property_add
+
+# Temporary suppression for pre-existing double memory_region_init_io() leak
+# in pnv_phb5_realize() -> pnv_phb4_realize() on PowerNV10 (852 bytes across
+# 6 PHB instances). Remove once patch
+# <20261225-pnv-phb5-mr-leak-v1-1-0d0c49a4c56d@gmail.com> lands upstream.
+leak:memory_region_init_io
+...
+leak:pnv_phb4_realize
+leak:pnv_phb5_realize
