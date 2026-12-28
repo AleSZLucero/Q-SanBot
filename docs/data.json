@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-28T20:01:36Z",
-  "daemon_version": "1.0.2",
+  "generated_at": "2026-12-28T20:31:16Z",
+  "daemon_version": "1.0.4",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
     {
