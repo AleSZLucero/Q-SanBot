@@ -1,5 +1,5 @@
 project('sanbot', 'cpp',
-  version: '0.9.0',
+  version: '1.0.0',
   license: 'GPL-2.0-or-later',
   default_options: [
     'cpp_std=c++20',
@@ -37,6 +37,7 @@ inc_dirs = include_directories('src')
 core_sources = files(
   'src/core/logger.cpp',
   'src/core/process.cpp',
+  'src/core/host_info.cpp',
   'src/core/config.cpp',
   'src/core/db.cpp',
   'src/core/pipeline.cpp',
