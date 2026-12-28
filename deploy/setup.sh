@@ -382,15 +382,17 @@ fi
 sudo -u "${SERVICE_USER}" ninja -C "${INSTALL_DIR}/build"
 sudo -u "${SERVICE_USER}" "${INSTALL_DIR}/build/sanbot" --self-test
 
-echo "[7/8] Calculating safe parallelism from available RAM..."
-TOTAL_RAM_GB=$(awk '/MemTotal/ {printf "%d", $2/1024/1024}' /proc/meminfo)
+echo "[7/8] Calculating safe parallelism from available RAM and Swap..."
+RAM_MIB=$(awk '/MemTotal/ {printf "%d", $2/1024}' /proc/meminfo)
+SWAP_MIB=$(awk '/SwapTotal/ {printf "%d", $2/1024}' /proc/meminfo)
+EFFECTIVE_MIB=$(( RAM_MIB + (SWAP_MIB / 2) ))
 NPROC=$(nproc)
 
-MAX_MEM_JOBS=$(( TOTAL_RAM_GB > 2 ? (TOTAL_RAM_GB - 2) / 2 : 1 ))
+MAX_MEM_JOBS=$(( EFFECTIVE_MIB > 2048 ? (EFFECTIVE_MIB - 2048) / 2048 : 1 ))
 SAFE_JOBS=$(( NPROC < MAX_MEM_JOBS ? NPROC : MAX_MEM_JOBS ))
 SAFE_JOBS=$(( SAFE_JOBS < 1 ? 1 : SAFE_JOBS ))
 
-echo "Detected ${NPROC} vCPUs and ${TOTAL_RAM_GB} GiB RAM -> configuring --jobs ${SAFE_JOBS}"
+echo "Detected ${NPROC} vCPUs, ${RAM_MIB} MiB RAM, ${SWAP_MIB} MiB Swap -> configuring --jobs ${SAFE_JOBS}"
 
 echo "[8/8] Installing and enabling systemd unit..."
 install -m 0644 "${INSTALL_DIR}/deploy/sanbot.service" /etc/systemd/system/sanbot.service
@@ -407,4 +409,3 @@ echo ""
 echo "SanBot (${DISTRO_FAMILY}) is live! Useful commands:"
 echo "  systemctl status sanbot"
 echo "  journalctl -u sanbot -f"
-
