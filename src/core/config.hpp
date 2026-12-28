@@ -25,8 +25,6 @@ struct SubsystemsConfig {
     std::vector<SubsystemRule> rules;
 };
 
-[[nodiscard]] std::string detect_host_arch() noexcept;
-
 [[nodiscard]] std::optional<std::vector<InboxConfig>>
 load_inboxes(const std::string& path) noexcept;
 
