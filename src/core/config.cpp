@@ -4,7 +4,6 @@
 #include <fstream>
 #include <string>
 #include <string_view>
-#include <sys/utsname.h>
 
 namespace sanbot::core {
 
@@ -93,20 +92,6 @@ std::vector<std::string> parse_string_array(std::string_view sv) {
     return result;
 }
 
-}
-
-std::string detect_host_arch() noexcept {
-    struct utsname uts{};
-    if (::uname(&uts) == 0 && uts.machine[0] != '\0') {
-        return std::string(uts.machine);
-    }
-#if defined(__aarch64__)
-    return "aarch64";
-#elif defined(__x86_64__)
-    return "x86_64";
-#else
-    return "unknown";
-#endif
 }
 
 std::optional<std::vector<InboxConfig>> load_inboxes(const std::string& path) noexcept {
