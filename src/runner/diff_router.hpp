@@ -10,6 +10,7 @@ namespace sanbot::runner {
 
 struct ExecutionPlan {
     bool skip{false};
+    bool full_targets{false};
     std::vector<std::string> matched_subsystems;
     std::vector<std::string> targets;
     std::vector<std::string> tests;
@@ -20,7 +21,8 @@ struct ExecutionPlan {
 [[nodiscard]] ExecutionPlan build_execution_plan(
     const std::vector<std::string>& changed_files,
     const core::SubsystemsConfig& config,
-    std::string_view host_arch = "");
+    std::string_view host_arch = "",
+    bool full_targets = false);
 
 void augment_plan_with_meson_tests(
     ExecutionPlan& plan,
