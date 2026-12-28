@@ -1,4 +1,4 @@
-[![SanBot Automated Sanitizer](https://github.com/AleSZLucero/Q-SanBot/actions/workflows/sanbot-cron.yml/badge.svg)](https://github.com/AleSZLucero/SanBot/actions/workflows/sanbot-cron.yml)
+[![SanBot Automated Sanitizer](https://github.com/AleSZLucero/Q-SanBot/actions/workflows/sanbot-cron.yml/badge.svg)](https://github.com/AleSZLucero/Q-SanBot/actions/workflows/sanbot-cron.yml)
 
 # Q-SanBot
 
