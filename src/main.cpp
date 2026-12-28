@@ -1,5 +1,6 @@
 #include "core/config.hpp"
 #include "core/db.hpp"
+#include "core/host_info.hpp"
 #include "core/logger.hpp"
 #include "core/pipeline.hpp"
 #include "core/process.hpp"
@@ -48,24 +49,26 @@ void print_usage(const char* prog) noexcept {
         "  --push               Automatically git commit and push docs/ updates\n"
         "  --include-slow       Include Meson 'slow' test suite (recommended on dedicated VPS)\n"
         "  --mbox <file>        Run sanitizers on a local .mbx patch series\n"
-        "  --jobs <N>           Parallel build jobs for ninja (default: 2)\n"
+        "  --jobs <N>           Parallel build jobs for ninja (default: auto-detected from vCPU/RAM/Swap)\n"
         "  --self-test          Verify configuration files and POSIX process runner\n"
         "  --version            Print version information and exit\n"
         "  --help               Show this help message and exit\n",
         prog);
 }
 
-} // namespace
+} 
 
 int main(int argc, char** argv) {
     std::signal(SIGINT, handle_shutdown_signal);
     std::signal(SIGTERM, handle_shutdown_signal);
 
+    const sanbot::core::HostResources host = sanbot::core::detect_host_resources();
+
     std::string config_dir = "config";
     std::string data_dir = ".sanbot-data";
     std::string docs_dir = "docs";
     std::string mbox_file;
-    int jobs = 2;
+    int jobs = host.recommended_jobs;
     int max_series = 2;
     int poll_sec = 300;
     bool self_test = false;
@@ -82,7 +85,7 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (arg == "--version" || arg == "-v") {
-            std::fprintf(stdout, "sanbot %.*s\n",
+            std::fprintf(stdout, "sanbot %.*s (PatchRipper)\n",
                          static_cast<int>(kVersion.size()), kVersion.data());
             return 0;
         }
@@ -105,8 +108,6 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    const std::string host_arch = sanbot::core::detect_host_arch();
-
     auto inboxes = sanbot::core::load_inboxes(config_dir + "/inboxes.toml");
     if (!inboxes) {
         sanbot::log::error("Failed to load inboxes configuration");
@@ -127,8 +128,12 @@ int main(int argc, char** argv) {
             return 1;
         }
         std::fprintf(stdout,
-                     "OK [host=%s]: loaded %zu inboxes, %zu subsystems (%lld ms): %s",
-                     host_arch.c_str(),
+                     "OK [host=%s, cores=%d, ram=%lluMiB, swap=%lluMiB, jobs=%d]: loaded %zu inboxes, %zu subsystems (%lld ms): %s",
+                     host.arch.c_str(),
+                     host.cpu_cores,
+                     static_cast<unsigned long long>(host.ram_mib),
+                     static_cast<unsigned long long>(host.swap_mib),
+                     jobs,
                      inboxes->size(),
                      subsys_cfg->rules.size(),
                      static_cast<long long>(res.duration.count()),
@@ -140,7 +145,7 @@ int main(int argc, char** argv) {
         sanbot::runner::RunConfig rcfg;
         rcfg.config_dir = config_dir;
         rcfg.data_dir = data_dir;
-        rcfg.host_arch = host_arch;
+        rcfg.host_arch = host.arch;
         rcfg.jobs = jobs;
         rcfg.include_slow = include_slow;
 
@@ -191,12 +196,16 @@ int main(int argc, char** argv) {
         sanbot::runner::RunConfig rcfg;
         rcfg.config_dir = config_dir;
         rcfg.data_dir = data_dir;
-        rcfg.host_arch = host_arch;
+        rcfg.host_arch = host.arch;
         rcfg.jobs = jobs;
         rcfg.include_slow = include_slow;
 
         do {
-            sanbot::log::info("Starting SanBot cycle on host=" + host_arch + "...");
+            sanbot::log::info("Starting SanBot cycle on host=" + host.arch +
+                              " (cores=" + std::to_string(host.cpu_cores) +
+                              ", ram=" + std::to_string(host.ram_mib) + "MiB" +
+                              ", swap=" + std::to_string(host.swap_mib) + "MiB" +
+                              ", jobs=" + std::to_string(jobs) + ")...");
             (void)sanbot::ingest::sync_all_inboxes(data_dir, *inboxes, db);
             sanbot::core::process_queued_series(
                 db, *subsys_cfg, rcfg, docs_dir, max_series, g_stop_requested);
