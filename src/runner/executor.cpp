@@ -67,7 +67,7 @@ SeriesRunOutcome run_mbox_series(
         return format_apply_error(series_title, plan.targets, apply_res);
     }
 
-    const bool touches_rust = cfg.full_targets ||
+    const bool touches_rust =
         std::any_of(changed.begin(), changed.end(), [](const std::string& f) {
             return std::string_view(f).starts_with("rust/");
         });
