@@ -34,31 +34,48 @@ add_project_arguments('-DSANBOT_VERSION="' + meson.project_version() + '"', lang
 sqlite3_dep = dependency('sqlite3', required: true)
 inc_dirs = include_directories('src')
 
-core_sources = files(
+runner_core_sources = files(
   'src/core/logger.cpp',
   'src/core/process.cpp',
   'src/core/host_info.cpp',
   'src/core/config.cpp',
+  'src/runner/diff_router.cpp',
+  'src/runner/builder.cpp',
+  'src/runner/test_runner.cpp',
+  'src/runner/sanitizer.cpp',
+)
+
+daemon_extra_sources = files(
   'src/core/db.cpp',
   'src/core/pipeline.cpp',
   'src/ingest/mail_parser.cpp',
   'src/ingest/mirror.cpp',
-  'src/runner/diff_router.cpp',
   'src/runner/git_workspace.cpp',
-  'src/runner/builder.cpp',
-  'src/runner/test_runner.cpp',
-  'src/runner/sanitizer.cpp',
   'src/runner/report_formatter.cpp',
   'src/runner/executor.cpp',
   'src/export/web_exporter.cpp',
   'src/export/git_publisher.cpp',
 )
 
+core_sources = runner_core_sources + daemon_extra_sources
+
 executable('sanbot',
   ['src/main.cpp'] + core_sources,
   include_directories: inc_dirs,
   dependencies: [sqlite3_dep],
   install: true
+)
+
+executable('qpatchripper',
+  ['src/qpatchripper_main.cpp'] + runner_core_sources,
+  include_directories: inc_dirs,
+  install: true
+)
+
+install_data(
+  'config/subsystems.toml',
+  'config/lsan_suppressions.txt',
+  install_dir: get_option('datadir') / 'qpatchripper'
 )
 
 unit_tests_exe = executable('sanbot_tests',
