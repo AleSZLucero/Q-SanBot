@@ -43,7 +43,7 @@ jobs:
 
       - name: Package portable tarball
         run: |
-          PKG_DIR="qpatchripper-${{ github.ref_name }}-${{ matrix.arch }}"
+          PKG_DIR="qpatchripper-${{ matrix.arch }}"
           mkdir -p "${PKG_DIR}/bin" "${PKG_DIR}/share/qpatchripper"
           cp build-release/qpatchripper "${PKG_DIR}/bin/"
           cp config/subsystems.toml "${PKG_DIR}/share/qpatchripper/"
