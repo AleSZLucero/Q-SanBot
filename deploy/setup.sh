@@ -5,11 +5,32 @@ REPO_URL="${REPO_URL:-git@github.com:AleSZLucero/SanBot.git}"
 INSTALL_DIR="${INSTALL_DIR:-/opt/sanbot}"
 STATE_DIR="${STATE_DIR:-/var/lib/sanbot}"
 SERVICE_USER="${SERVICE_USER:-sanbot}"
+SWAP_SIZE_GIB="${SWAP_SIZE_GIB:-16}"
 
 if [[ "${EUID}" -ne 0 ]]; then
     echo "Error: run this script as root (e.g. sudo ./deploy/setup.sh)" >&2
     exit 1
 fi
+
+ensure_swap_and_sysctl() {
+    local current_swap_mib
+    current_swap_mib=$(awk '/SwapTotal/ {printf "%d", $2/1024}' /proc/meminfo)
+    if [[ "${current_swap_mib}" -lt 8192 ]] && [[ ! -f /swapfile ]]; then
+        echo "[0/8] Provisioning ${SWAP_SIZE_GIB}G swapfile for ASan/UBSan linker spikes..."
+        fallocate -l "${SWAP_SIZE_GIB}G" /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=$((SWAP_SIZE_GIB * 1024)) status=progress
+        chmod 600 /swapfile
+        mkswap /swapfile
+        swapon /swapfile
+        if ! grep -q '^/swapfile ' /etc/fstab; then
+            echo '/swapfile none swap sw 0 0' >> /etc/fstab
+        fi
+    fi
+
+    if [[ -d /etc/sysctl.d ]]; then
+        echo 'vm.swappiness=80' > /etc/sysctl.d/99-sanbot-swap.conf
+        sysctl -p /etc/sysctl.d/99-sanbot-swap.conf >/dev/null 2>&1 || true
+    fi
+}
 
 detect_distro_family() {
     if [[ ! -r /etc/os-release ]]; then
@@ -295,6 +316,7 @@ install_dependencies() {
     fi
 }
 
+ensure_swap_and_sysctl
 DISTRO_FAMILY=$(detect_distro_family)
 install_dependencies "${DISTRO_FAMILY}"
 
