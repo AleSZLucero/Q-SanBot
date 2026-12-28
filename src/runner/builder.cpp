@@ -48,12 +48,21 @@ bool tool_available(const std::string& bin) noexcept {
     return !res.spawn_failed && res.exit_code == 0;
 }
 
-std::string make_profile_dir_name(const std::vector<std::string>& targets, bool rust_enabled) {
-    std::vector<std::string> sorted = targets;
-    std::sort(sorted.begin(), sorted.end());
-    sorted.erase(std::unique(sorted.begin(), sorted.end()), sorted.end());
+bool is_all_targets_mode(const std::vector<std::string>& targets) noexcept {
+    return targets.empty() ||
+           std::find(targets.begin(), targets.end(), "all") != targets.end();
+}
 
-    std::string key = join_csv(sorted);
+std::string make_profile_dir_name(const std::vector<std::string>& targets, bool rust_enabled) {
+    std::string key;
+    if (is_all_targets_mode(targets)) {
+        key = "all-targets";
+    } else {
+        std::vector<std::string> sorted = targets;
+        std::sort(sorted.begin(), sorted.end());
+        sorted.erase(std::unique(sorted.begin(), sorted.end()), sorted.end());
+        key = join_csv(sorted);
+    }
     if (rust_enabled) {
         key += "+rust";
     }
@@ -151,7 +160,8 @@ BuildOutcome configure_and_build_qemu(
     touch_profile_stamp(build_dir);
     prune_stale_build_dirs(builds_root, build_dir);
 
-    const std::string target_list = join_csv(targets);
+    const bool all_targets = is_all_targets_mode(targets);
+    const std::string target_list = all_targets ? "all" : join_csv(targets);
     const std::string profile_sig = target_list + (rust_enabled ? "+rust" : "");
     const fs::path target_stamp = build_dir / ".sanbot-targets";
     const std::string prev_sig = read_file_str(target_stamp);
@@ -162,9 +172,11 @@ BuildOutcome configure_and_build_qemu(
         "--enable-ubsan",
         "--enable-debug",
         "--enable-werror",
-        "--disable-docs",
-        "--target-list=" + target_list
+        "--disable-docs"
     };
+    if (!all_targets) {
+        cfg_argv.emplace_back("--target-list=" + target_list);
+    }
     if (rust_enabled) {
         cfg_argv.emplace_back("--enable-rust");
     }
