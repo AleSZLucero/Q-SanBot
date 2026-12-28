@@ -136,7 +136,8 @@ TestRunResult run_sanitized_tests(
         std::error_code ec;
         fs::remove_all(cfg.build_dir / "scratch", ec);
     }
-    const int test_procs = has_block_suite ? 1 : std::max(1, std::min(cfg.jobs, 8));
+    const int max_test_procs = active_plan.full_targets ? 16 : 8;
+    const int test_procs = has_block_suite ? 1 : std::max(1, std::min(cfg.jobs, max_test_procs));
 
     std::vector<std::string> test_argv = make_meson_cmd({"test", "--print-errorlogs"});
     if (meson_supports_max_lines(base_meson_cmd)) {
@@ -194,6 +195,18 @@ TestRunResult run_sanitized_tests(
         for (const auto& item : active_plan.tests) {
             if (std::string_view(item).starts_with("suite:qtest-")) {
                 push_unique_str(qos_arches, item.substr(12));
+            }
+        }
+        if (std::find(active_plan.tests.begin(), active_plan.tests.end(), "suite:qtest") != active_plan.tests.end()) {
+            std::error_code ec;
+            for (const auto& entry : fs::directory_iterator(cfg.build_dir, ec)) {
+                if (!entry.is_regular_file(ec)) continue;
+                const std::string fname = entry.path().filename().string();
+                constexpr std::string_view bin_prefix = "qemu-system-";
+                if (std::string_view(fname).starts_with(bin_prefix) &&
+                    fname.size() > bin_prefix.size()) {
+                    push_unique_str(qos_arches, fname.substr(bin_prefix.size()));
+                }
             }
         }
 
