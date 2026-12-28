@@ -130,56 +130,99 @@ TestRunResult run_sanitized_tests(
     }
 
     const bool is_arm64 = (cfg.host_arch == "aarch64" || cfg.host_arch == "arm64");
-    const bool has_block_suite =
-        std::find(active_plan.tests.begin(), active_plan.tests.end(), "suite:block") != active_plan.tests.end();
-    if (has_block_suite) {
-        std::error_code ec;
-        fs::remove_all(cfg.build_dir / "scratch", ec);
-    }
+    const bool supports_max_lines = meson_supports_max_lines(base_meson_cmd);
     const int max_test_procs = active_plan.full_targets ? 16 : 8;
-    const int test_procs = has_block_suite ? 1 : std::max(1, std::min(cfg.jobs, max_test_procs));
+    const int parallel_procs = std::max(1, std::min(cfg.jobs, max_test_procs));
 
-    std::vector<std::string> test_argv = make_meson_cmd({"test", "--print-errorlogs"});
-    if (meson_supports_max_lines(base_meson_cmd)) {
-        test_argv.emplace_back("--max-lines=1000");
-    }
-    if (!cfg.include_slow) {
-        test_argv.emplace_back("--no-suite");
-        test_argv.emplace_back("slow");
-    }
-    test_argv.emplace_back("--timeout-multiplier");
-    test_argv.emplace_back(is_arm64 ? "6" : "4");
-    test_argv.emplace_back("--num-processes");
-    test_argv.push_back(std::to_string(test_procs));
-
+    std::vector<std::string> parallel_items;
+    bool has_block_suite = false;
     for (const auto& item : active_plan.tests) {
-        if (item == "unit/*") {
-            test_argv.emplace_back("--suite");
-            test_argv.emplace_back("unit");
-        } else if (std::string_view(item).starts_with("suite:")) {
-            test_argv.emplace_back("--suite");
-            test_argv.emplace_back(item.substr(6));
+        if (item == "suite:block") {
+            has_block_suite = true;
         } else {
-            test_argv.push_back(item);
+            parallel_items.push_back(item);
         }
     }
 
-    core::ProcessOptions test_opts;
-    test_opts.working_dir = cfg.build_dir.string();
-    test_opts.timeout = std::chrono::seconds(cfg.test_timeout_sec);
-    test_opts.max_output_bytes = 64 * 1024 * 1024;
-    test_opts.extra_env = {
+    const std::vector<std::string> base_san_env = {
         "ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:print_stacktrace=1:symbolize=1",
         lsan_env,
         "UBSAN_OPTIONS=halt_on_error=1:exitcode=42:print_stacktrace=1",
         cfg.include_slow ? "SPEED=slow" : "SPEED=quick"
     };
 
-    auto test_res = core::run_process(test_argv, test_opts);
-    out.combined_log = test_res.stdout_data + "\n" + test_res.stderr_data;
-    out.exit_code = test_res.exit_code;
-    out.timed_out = test_res.timed_out;
+    auto execute_meson_batch = [&](const std::vector<std::string>& items,
+                                   int num_procs,
+                                   std::chrono::seconds timeout_budget) -> core::ProcessResult {
+        std::vector<std::string> argv = make_meson_cmd({"test", "--print-errorlogs"});
+        if (supports_max_lines) {
+            argv.emplace_back("--max-lines=1000");
+        }
+        if (!cfg.include_slow) {
+            argv.emplace_back("--no-suite");
+            argv.emplace_back("slow");
+        }
+        argv.emplace_back("--timeout-multiplier");
+        argv.emplace_back(is_arm64 ? "6" : "4");
+        argv.emplace_back("--num-processes");
+        argv.push_back(std::to_string(num_procs));
+
+        for (const auto& item : items) {
+            if (item == "unit/*") {
+                argv.emplace_back("--suite");
+                argv.emplace_back("unit");
+            } else if (std::string_view(item).starts_with("suite:")) {
+                argv.emplace_back("--suite");
+                argv.emplace_back(item.substr(6));
+            } else {
+                argv.push_back(item);
+            }
+        }
+
+        core::ProcessOptions opts;
+        opts.working_dir = cfg.build_dir.string();
+        opts.timeout = timeout_budget;
+        opts.max_output_bytes = 64 * 1024 * 1024;
+        opts.extra_env = base_san_env;
+        return core::run_process(argv, opts);
+    };
+
+    out.exit_code = 0;
+    out.timed_out = false;
     out.executed_labels = active_plan.tests;
+    auto remaining_budget = std::chrono::seconds(cfg.test_timeout_sec);
+
+    if (!parallel_items.empty()) {
+        auto par_res = execute_meson_batch(parallel_items, parallel_procs, remaining_budget);
+        out.combined_log += par_res.stdout_data + "\n" + par_res.stderr_data;
+        if (par_res.timed_out) {
+            out.timed_out = true;
+            out.exit_code = par_res.exit_code;
+        } else if (par_res.exit_code != 0) {
+            out.exit_code = par_res.exit_code;
+        }
+        remaining_budget -= std::chrono::duration_cast<std::chrono::seconds>(par_res.duration);
+    }
+
+    if (has_block_suite && !out.timed_out) {
+        if (remaining_budget.count() < 15) {
+            out.timed_out = true;
+            out.combined_log += "\n[WARN] Insufficient time budget remaining to run serial suite:block\n";
+        } else {
+            std::error_code ec;
+            fs::remove_all(cfg.build_dir / "scratch", ec);
+            sanbot::log::info("Running serial suite:block under ASan/LSan/UBSan (--num-processes 1)...");
+            auto blk_res = execute_meson_batch({"suite:block"}, 1, remaining_budget);
+            out.combined_log += "\n" + blk_res.stdout_data + "\n" + blk_res.stderr_data;
+            if (blk_res.timed_out) {
+                out.timed_out = true;
+                out.exit_code = blk_res.exit_code;
+            } else if (blk_res.exit_code != 0) {
+                out.exit_code = blk_res.exit_code;
+            }
+            remaining_budget -= std::chrono::duration_cast<std::chrono::seconds>(blk_res.duration);
+        }
+    }
 
     const fs::path qos_bin = cfg.build_dir / "tests" / "qtest" / "qos-test";
 
@@ -210,9 +253,6 @@ TestRunResult run_sanitized_tests(
             }
         }
 
-        auto remaining_budget = std::chrono::seconds(cfg.test_timeout_sec) -
-                                std::chrono::duration_cast<std::chrono::seconds>(test_res.duration);
-
         for (const auto& target_arch : qos_arches) {
             if (remaining_budget.count() < 15) break;
 
@@ -240,8 +280,11 @@ TestRunResult run_sanitized_tests(
                 label_args += "-p " + subpaths[i];
             }
 
-            core::ProcessOptions qos_opts = test_opts;
+            core::ProcessOptions qos_opts;
+            qos_opts.working_dir = cfg.build_dir.string();
             qos_opts.timeout = remaining_budget;
+            qos_opts.max_output_bytes = 64 * 1024 * 1024;
+            qos_opts.extra_env = base_san_env;
             qos_opts.extra_env.push_back("QTEST_QEMU_BINARY=" + qemu_bin.string());
 
             sanbot::log::info("Running QGraph subtrees for qtest-" + target_arch + ": " + label_args);
