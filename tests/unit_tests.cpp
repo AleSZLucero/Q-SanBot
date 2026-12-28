@@ -320,6 +320,37 @@ void test_sanitizer_parser() {
     check(finding.detected, "LSan leak must be detected");
     check(finding.summary.find("Direct leak of 64 byte(s)") != std::string::npos, "LSan summary detail");
 
+    const std::string multi_lsan_log =
+        "=================================================================\n"
+        "==1001==ERROR: LeakSanitizer: detected memory leaks\n"
+        "Direct leak of 13 byte(s) in 1 object(s) allocated from:\n"
+        "    #0 0x5555 in malloc\n"
+        "    #1 0x6666 in pca954x_realize\n"
+        "SUMMARY: AddressSanitizer: 13 byte(s) leaked in 1 allocation(s).\n"
+        "―――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――\n"
+        "=================================================================\n"
+        "==1002==ERROR: LeakSanitizer: detected memory leaks\n"
+        "Direct leak of 13 byte(s) in 1 object(s) allocated from:\n"
+        "    #0 0x5555 in malloc\n"
+        "    #1 0x6666 in pca954x_realize\n"
+        "SUMMARY: AddressSanitizer: 13 byte(s) leaked in 1 allocation(s).\n"
+        "―――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――\n"
+        "=================================================================\n"
+        "==1003==ERROR: LeakSanitizer: detected memory leaks\n"
+        "Direct leak of 48 byte(s) in 2 object(s) allocated from:\n"
+        "    #0 0x5555 in malloc\n"
+        "    #1 0x7777 in virtio_net_device_realize\n"
+        "SUMMARY: AddressSanitizer: 48 byte(s) leaked in 2 allocation(s).\n";
+
+    auto multi_finding = sanbot::runner::parse_sanitizer_output(multi_lsan_log);
+    check(multi_finding.detected, "Multiple LSan leaks must be detected");
+    check(multi_finding.summary.find("(+1 more)") != std::string::npos,
+          "Duplicate stacktrace must be deduplicated while counting distinct leaks");
+    check(multi_finding.clean_report.find("[Finding 1/2]") != std::string::npos &&
+          multi_finding.clean_report.find("[Finding 2/2]") != std::string::npos &&
+          multi_finding.clean_report.find("virtio_net_device_realize") != std::string::npos,
+          "All distinct leak reports must be preserved in clean_report");
+
     const std::string false_positive_log =
         "qemu-system-x86_64: runtime error: invalid device configuration\n"
         "Ok: 95\n";
