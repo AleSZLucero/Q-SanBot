@@ -16,6 +16,7 @@ struct RunConfig {
     int build_timeout_sec{1200};
     int test_timeout_sec{900};
     bool include_slow{false};
+    bool full_targets{false};
 };
 
 struct SeriesRunOutcome {
