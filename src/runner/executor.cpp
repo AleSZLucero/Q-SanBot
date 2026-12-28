@@ -43,7 +43,7 @@ SeriesRunOutcome run_mbox_series(
 
     const std::string arch = cfg.host_arch.empty() ? core::detect_host_arch() : cfg.host_arch;
     const auto changed = extract_changed_files(read_file_str(abs_mbox));
-    const auto plan = build_execution_plan(changed, subsys_cfg, arch);
+    const auto plan = build_execution_plan(changed, subsys_cfg, arch, cfg.full_targets);
 
     if (plan.skip) {
         return {"SKIPPED", "Only non-buildable files modified", plan.targets, ""};
@@ -67,12 +67,20 @@ SeriesRunOutcome run_mbox_series(
         return format_apply_error(series_title, plan.targets, apply_res);
     }
 
-    const bool touches_rust = std::any_of(changed.begin(), changed.end(), [](const std::string& f) {
-        return std::string_view(f).starts_with("rust/");
-    });
+    const bool touches_rust = cfg.full_targets ||
+        std::any_of(changed.begin(), changed.end(), [](const std::string& f) {
+            return std::string_view(f).starts_with("rust/");
+        });
+
+    const int eff_build_timeout = cfg.full_targets
+        ? std::max(cfg.build_timeout_sec, 3600)
+        : cfg.build_timeout_sec;
+    const int eff_test_timeout = cfg.full_targets
+        ? std::max(cfg.test_timeout_sec, 3600)
+        : cfg.test_timeout_sec;
 
     const auto build_res = configure_and_build_qemu(
-        ws_paths.worktree_dir, builds_root, plan.targets, touches_rust, cfg.jobs, cfg.build_timeout_sec);
+        ws_paths.worktree_dir, builds_root, plan.targets, touches_rust, cfg.jobs, eff_build_timeout);
     if (!build_res.ok) {
         return format_build_error(series_title, arch, apply_res.base_hash, plan.targets, build_res);
     }
@@ -84,7 +92,7 @@ SeriesRunOutcome run_mbox_series(
         build_res.resolved_build_dir,
         arch,
         cfg.jobs,
-        cfg.test_timeout_sec,
+        eff_test_timeout,
         cfg.include_slow
     };
     const auto test_res = run_sanitized_tests(test_cfg, plan, changed);
