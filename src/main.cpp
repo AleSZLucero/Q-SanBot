@@ -48,6 +48,8 @@ void print_usage(const char* prog) noexcept {
         "  --poll-sec <N>       Daemon sleep interval in seconds (default: 300)\n"
         "  --push               Automatically git commit and push docs/ updates\n"
         "  --include-slow       Include Meson 'slow' test suite (recommended on dedicated VPS)\n"
+        "  --full-targets       Enable PatchRipper all-targets build & cross-arch test matrix\n"
+        "  --targeted           Force subsystem-targeted builds even on high-capacity hosts\n"
         "  --mbox <file>        Run sanitizers on a local .mbx patch series\n"
         "  --jobs <N>           Parallel build jobs for ninja (default: auto-detected from vCPU/RAM/Swap)\n"
         "  --self-test          Verify configuration files and POSIX process runner\n"
@@ -77,6 +79,7 @@ int main(int argc, char** argv) {
     bool daemon_mode = false;
     bool auto_push = false;
     bool include_slow = false;
+    bool full_targets = host.full_matrix;
 
     for (int i = 1; i < argc; ++i) {
         const std::string_view arg(argv[i]);
@@ -95,6 +98,8 @@ int main(int argc, char** argv) {
         if (arg == "--daemon")       { daemon_mode = true; continue; }
         if (arg == "--push")         { auto_push = true; continue; }
         if (arg == "--include-slow") { include_slow = true; continue; }
+        if (arg == "--full-targets") { full_targets = true; continue; }
+        if (arg == "--targeted")     { full_targets = false; continue; }
         if (arg == "--config-dir" && i + 1 < argc) { config_dir = argv[++i]; continue; }
         if (arg == "--data-dir" && i + 1 < argc)   { data_dir = argv[++i]; continue; }
         if (arg == "--docs-dir" && i + 1 < argc)   { docs_dir = argv[++i]; continue; }
@@ -128,12 +133,13 @@ int main(int argc, char** argv) {
             return 1;
         }
         std::fprintf(stdout,
-                     "OK [host=%s, cores=%d, ram=%lluMiB, swap=%lluMiB, jobs=%d]: loaded %zu inboxes, %zu subsystems (%lld ms): %s",
+                     "OK [host=%s, cores=%d, ram=%lluMiB, swap=%lluMiB, jobs=%d, mode=%s]: loaded %zu inboxes, %zu subsystems (%lld ms): %s",
                      host.arch.c_str(),
                      host.cpu_cores,
                      static_cast<unsigned long long>(host.ram_mib),
                      static_cast<unsigned long long>(host.swap_mib),
                      jobs,
+                     full_targets ? "patchripper-all" : "targeted",
                      inboxes->size(),
                      subsys_cfg->rules.size(),
                      static_cast<long long>(res.duration.count()),
@@ -148,6 +154,7 @@ int main(int argc, char** argv) {
         rcfg.host_arch = host.arch;
         rcfg.jobs = jobs;
         rcfg.include_slow = include_slow;
+        rcfg.full_targets = full_targets;
 
         auto outcome = sanbot::runner::run_mbox_series(
             mbox_file, mbox_file, "local-mbox", *subsys_cfg, rcfg);
@@ -199,13 +206,15 @@ int main(int argc, char** argv) {
         rcfg.host_arch = host.arch;
         rcfg.jobs = jobs;
         rcfg.include_slow = include_slow;
+        rcfg.full_targets = full_targets;
 
         do {
             sanbot::log::info("Starting SanBot cycle on host=" + host.arch +
                               " (cores=" + std::to_string(host.cpu_cores) +
                               ", ram=" + std::to_string(host.ram_mib) + "MiB" +
                               ", swap=" + std::to_string(host.swap_mib) + "MiB" +
-                              ", jobs=" + std::to_string(jobs) + ")...");
+                              ", jobs=" + std::to_string(jobs) +
+                              ", mode=" + std::string(full_targets ? "patchripper-all" : "targeted") + ")...");
             (void)sanbot::ingest::sync_all_inboxes(data_dir, *inboxes, db);
             sanbot::core::process_queued_series(
                 db, *subsys_cfg, rcfg, docs_dir, max_series, g_stop_requested);
