@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO_URL="${REPO_URL:-git@github.com:AleSZLucero/SanBot.git}"
+REPO_URL="${REPO_URL:-git@github.com:AleSZLucero/Q-SanBot.git}"
 INSTALL_DIR="${INSTALL_DIR:-/opt/sanbot}"
 STATE_DIR="${STATE_DIR:-/var/lib/sanbot}"
 SERVICE_USER="${SERVICE_USER:-sanbot}"
@@ -368,7 +368,7 @@ echo ""
 echo "========================================================================"
 echo "ACTION REQUIRED: Add this SSH public key as a GitHub Deploy Key"
 echo "with 'Allow write access' enabled:"
-echo "  https://github.com/AleSZLucero/SanBot/settings/keys"
+echo "  https://github.com/AleSZLucero/Q-SanBot/settings/keys"
 echo ""
 cat "${KEY_FILE}.pub"
 echo "========================================================================"
