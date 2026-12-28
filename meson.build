@@ -1,5 +1,5 @@
 project('sanbot', 'cpp',
-  version: '1.0.0',
+  version: '1.0.1',
   license: 'GPL-2.0-or-later',
   default_options: [
     'cpp_std=c++20',
