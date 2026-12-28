@@ -96,7 +96,7 @@ bool sync_single_epoch(const fs::path& mirrors_root,
     std::vector<std::string> rev_cmd = {"git", "--git-dir=" + repo_dir.string(), "rev-list", "--reverse"};
     if (!has_cursor) {
         rev_cmd.emplace_back("-n");
-        rev_cmd.emplace_back("15");
+        rev_cmd.emplace_back("100");
         rev_cmd.emplace_back(new_head);
     } else {
         rev_cmd.push_back(last_commit + ".." + new_head);
@@ -154,7 +154,7 @@ bool sync_single_epoch(const fs::path& mirrors_root,
     return true;
 }
 
-} // namespace
+} 
 
 bool sync_all_inboxes(const std::string& data_dir,
                       const std::vector<core::InboxConfig>& inboxes,
