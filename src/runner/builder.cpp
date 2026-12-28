@@ -17,7 +17,7 @@ namespace fs = std::filesystem;
 
 namespace {
 
-constexpr std::size_t kMaxCachedBuildProfiles = 3;
+constexpr std::size_t kMaxCachedBuildProfiles = 8;
 
 std::string join_csv(const std::vector<std::string>& items) {
     std::string out;
