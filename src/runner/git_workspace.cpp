@@ -174,7 +174,7 @@ WorkspacePrepResult prepare_qemu_workspace(
     wt_opts.timeout = std::chrono::seconds(60);
     (void)core::run_process({"git", "am", "--abort"}, wt_opts);
     auto reset_res = core::run_process({"git", "reset", "--hard", "refs/heads/master"}, wt_opts);
-    auto clean_res = core::run_process({"git", "clean", "-fdx"}, wt_opts);
+    auto clean_res = core::run_process({"git", "clean", "-fdx", "-e", "subprojects/packagecache/"}, wt_opts);
 
     if (reset_res.spawn_failed || reset_res.exit_code != 0 || clean_res.spawn_failed) {
         sanbot::log::warn("Existing worktree corrupted, recreating...");
