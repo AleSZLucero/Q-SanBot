@@ -1,6 +1,6 @@
 [Unit]
 Description=SanBot — Continuous Dynamic Sanitizer CI for QEMU Mailing Lists
-Documentation=https://github.com/AleSZLucero/SanBot
+Documentation=https://github.com/AleSZLucero/Q-SanBot
 After=network-online.target
 Wants=network-online.target
 
