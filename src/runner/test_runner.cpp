@@ -166,6 +166,7 @@ TestRunResult run_sanitized_tests(
     core::ProcessOptions test_opts;
     test_opts.working_dir = cfg.build_dir.string();
     test_opts.timeout = std::chrono::seconds(cfg.test_timeout_sec);
+    test_opts.max_output_bytes = 64 * 1024 * 1024;
     test_opts.extra_env = {
         "ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:print_stacktrace=1:symbolize=1",
         lsan_env,
@@ -249,4 +250,4 @@ TestRunResult run_sanitized_tests(
     return out;
 }
 
-} 
+}
