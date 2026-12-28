@@ -20,7 +20,7 @@ Or install without `sudo` (e.g. on shared build servers like the GCC Compile Far
 ```bash
 mkdir -p ~/.local
 cp -r qpatchripper-linux-x86_64/{bin,share} ~/.local/
-export PATH="HOME/.local/bin:PATH"
+export PATH="$HOME/.local/bin:$PATH"
 ```
 (Be careful using Q-PatchRipper on shared nodes T-T)
 
