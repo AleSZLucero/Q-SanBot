@@ -18,8 +18,9 @@ sudo cp -r qpatchripper-linux-x86_64/{bin,share} /usr/local/
 Or install without `sudo` (e.g. on shared build servers like the GCC Compile Farm): 
 
 ```bash
+curl -LO https://github.com/AleSZLucero/Q-SanBot/releases/latest/download/qpatchripper-linux-x86_64.tar.gz
 mkdir -p ~/.local
-cp -r qpatchripper-linux-x86_64/{bin,share} ~/.local/
+tar -xzf qpatchripper-linux-x86_64.tar.gz --strip-components=1 -C ~/.local
 export PATH="$HOME/.local/bin:$PATH"
 ```
 (Be careful using Q-PatchRipper on shared nodes T-T)
