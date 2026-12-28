@@ -233,7 +233,7 @@ bool export_static_site(const std::string& docs_dir,
                 std::string_view(r.series_id).starts_with("unthreaded:")
                     ? db.resolve_fetch_message_id(r.series_id)
                     : r.series_id;
-            const std::string lore_url = "https://lore." "kernel.org/all/" + public_id + "/";
+            const std::string lore_url = "https://lore.kernel.org/all/" + public_id + "/";
 
             js << "    {\n"
                << "      \"id\": \"" << json_escape(public_id) << "\",\n"
@@ -289,7 +289,7 @@ bool export_static_site(const std::string& docs_dir,
              << "    pre  { white-space: pre-wrap; }\n"
              << "  </style>\n</head>\n<body>\n"
              << "<pre><b>SanBot — QEMU Sanitizer Archive (plain mode)</b>\n"
-             << "<a href=\"index.html\">[switch to modern UI]</a> | <a href=\"data.json\">[raw data.json]</a> | <a href=\"https://github.com/AleSZLucero/SanBot\">[source]</a>\n"
+             << "<a href=\"index.html\">[switch to modern UI]</a> | <a href=\"data.json\">[raw data.json]</a> | <a href=\"https://github.com/AleSZLucero/Q-SanBot\">[source]</a>\n"
              << "Updated: " << html_escape(now_iso) << "</pre>\n<hr>\n<pre>";
 
         if (records.empty()) {
