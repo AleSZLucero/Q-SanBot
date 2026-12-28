@@ -167,9 +167,9 @@ TestRunResult run_sanitized_tests(
     test_opts.working_dir = cfg.build_dir.string();
     test_opts.timeout = std::chrono::seconds(cfg.test_timeout_sec);
     test_opts.extra_env = {
-        "ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:halt_on_error=0:print_stacktrace=1:symbolize=1",
+        "ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:print_stacktrace=1:symbolize=1",
         lsan_env,
-        "UBSAN_OPTIONS=halt_on_error=0:exitcode=42:print_stacktrace=1",
+        "UBSAN_OPTIONS=halt_on_error=1:exitcode=42:print_stacktrace=1",
         cfg.include_slow ? "SPEED=slow" : "SPEED=quick"
     };
 
