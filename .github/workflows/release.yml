@@ -36,7 +36,7 @@ jobs:
           meson setup build-release \
             --buildtype=release \
             -Dstrip=true \
-            -Dcpp_link_args=-static-libstdc++,-static-libgcc
+            -Dcpp_link_args="['-static-libstdc++','-static-libgcc']"
           ninja -C build-release qpatchripper
           ldd build-release/qpatchripper
           ./build-release/qpatchripper --version
