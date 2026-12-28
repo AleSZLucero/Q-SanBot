@@ -174,10 +174,7 @@ ExecutionPlan build_execution_plan(
     if (full_targets) {
         plan.full_targets = true;
         plan.targets = {"all"};
-        push_unique(plan.tests, "suite:unit");
-        push_unique(plan.tests, "suite:qtest");
-        push_unique(plan.tests, "suite:qapi-schema");
-        push_unique(plan.tests, "suite:block");
+        plan.tests = {"suite:unit", "suite:qtest", "suite:qapi-schema", "suite:block"};
         return plan;
     }
 
