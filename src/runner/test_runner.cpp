@@ -43,7 +43,7 @@ std::string prepare_lsan_env(const TestRunConfig& cfg) {
     const fs::path combined_supp = cfg.data_root / "combined_lsan_suppressions.txt";
     write_file_str(combined_supp, merged_supp);
 
-    std::string lsan_env = "LSAN_OPTIONS=print_suppressions=0";
+    std::string lsan_env = "LSAN_OPTIONS=print_suppressions=0:exitcode=23";
     if (!merged_supp.empty()) {
         lsan_env += ":suppressions=" + combined_supp.string();
     }
@@ -167,9 +167,9 @@ TestRunResult run_sanitized_tests(
     test_opts.working_dir = cfg.build_dir.string();
     test_opts.timeout = std::chrono::seconds(cfg.test_timeout_sec);
     test_opts.extra_env = {
-        "ASAN_OPTIONS=detect_leaks=1:abort_on_error=1:print_stacktrace=1:symbolize=1",
+        "ASAN_OPTIONS=detect_leaks=1:abort_on_error=0:halt_on_error=0:print_stacktrace=1:symbolize=1",
         lsan_env,
-        "UBSAN_OPTIONS=halt_on_error=1:exitcode=42:print_stacktrace=1",
+        "UBSAN_OPTIONS=halt_on_error=0:exitcode=42:print_stacktrace=1",
         cfg.include_slow ? "SPEED=slow" : "SPEED=quick"
     };
 
@@ -180,9 +180,8 @@ TestRunResult run_sanitized_tests(
     out.executed_labels = active_plan.tests;
 
     const fs::path qos_bin = cfg.build_dir / "tests" / "qtest" / "qos-test";
-    const bool early_san_hit = parse_sanitizer_output(out.combined_log).detected;
 
-    if (!cfg.include_slow && out.exit_code == 0 && !out.timed_out && !early_san_hit && fs::exists(qos_bin)) {
+    if (!cfg.include_slow && !out.timed_out && fs::exists(qos_bin)) {
         std::vector<std::string> qos_arches;
         constexpr std::string_view qos_suffix = "/qos-test";
         for (const auto& pruned : pruned_tests) {
@@ -237,9 +236,13 @@ TestRunResult run_sanitized_tests(
             out.executed_labels.push_back("qtest-" + target_arch + "/qos-test[" + label_args + "]");
 
             remaining_budget -= std::chrono::duration_cast<std::chrono::seconds>(qos_res.duration);
-            if (qos_res.timed_out) out.timed_out = true;
-            if (qos_res.exit_code != 0) out.exit_code = qos_res.exit_code;
-            if (out.timed_out || out.exit_code != 0) break;
+            if (qos_res.timed_out) {
+                out.timed_out = true;
+                break;
+            }
+            if (qos_res.exit_code != 0) {
+                out.exit_code = qos_res.exit_code;
+            }
         }
     }
 
