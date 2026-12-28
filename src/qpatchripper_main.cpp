@@ -33,8 +33,8 @@ void print_usage(const char* prog) noexcept {
         "Usage: %s [OPTIONS] [file1.c file2.c ...]\n\n"
         "If no files are passed, modified/untracked files from 'git diff HEAD' are used.\n\n"
         "Options:\n"
-        "  --extra <item>       Add an extra target (e.g. riscv64-softmmu) or test/suite\n"
-        "                       (e.g. suite:block, qtest-x86_64/cxl-test) to the plan\n"
+        "  --extra <item>       Add an extra target (e.g. riscv64-softmmu), test/suite\n"
+        "                       (e.g. suite:block, qtest-x86_64/cxl-test), or 'rust'\n"
         "  --killpatch          Enable full all-targets build & cross-arch test matrix\n"
         "  --targeted           Force subsystem-targeted build (default on <16c/32GB)\n"
         "  --include-slow       Include Meson 'slow' test suite\n"
@@ -253,7 +253,7 @@ int main(int argc, char** argv) {
         return 0;
     }
 
-    bool touches_rust = killpatch ||
+    bool touches_rust =
         std::any_of(changed_files.begin(), changed_files.end(), [](const std::string& f) {
             return std::string_view(f).starts_with("rust/");
         });
