@@ -138,7 +138,8 @@ std::vector<std::string> extract_changed_files(std::string_view diff_text) {
 ExecutionPlan build_execution_plan(
     const std::vector<std::string>& changed_files,
     const core::SubsystemsConfig& config,
-    std::string_view host_arch) {
+    std::string_view host_arch,
+    bool full_targets) {
     ExecutionPlan plan;
 
     std::vector<std::string> relevant_files;
@@ -168,6 +169,16 @@ ExecutionPlan build_execution_plan(
                 for (const auto& ts : rule.tests)  push_unique(plan.tests, ts);
             }
         }
+    }
+
+    if (full_targets) {
+        plan.full_targets = true;
+        plan.targets = {"all"};
+        push_unique(plan.tests, "suite:unit");
+        push_unique(plan.tests, "suite:qtest");
+        push_unique(plan.tests, "suite:qapi-schema");
+        push_unique(plan.tests, "suite:block");
+        return plan;
     }
 
     const bool is_arm64 = (host_arch == "aarch64" || host_arch == "arm64");
@@ -208,6 +219,9 @@ void augment_plan_with_meson_tests(
     const auto stems = extract_device_tokens(changed_files);
     if (stems.empty()) return;
 
+    const bool has_global_qtest =
+        std::find(plan.tests.begin(), plan.tests.end(), "suite:qtest") != plan.tests.end();
+
     for (const auto& target : plan.targets) {
         constexpr std::string_view softmmu_suffix = "-softmmu";
         constexpr std::string_view linux_user_suffix = "-linux-user";
@@ -218,7 +232,8 @@ void augment_plan_with_meson_tests(
             const std::string tcg_prefix = "tcg-" + arch + "-softmmu";
 
             const bool has_qtest_suite =
-                std::find(plan.tests.begin(), plan.tests.end(), "suite:" + qtest_prefix) != plan.tests.end();
+                has_global_qtest ||
+                (std::find(plan.tests.begin(), plan.tests.end(), "suite:" + qtest_prefix) != plan.tests.end());
 
             for (const auto& stem : stems) {
                 if (!has_qtest_suite) {
