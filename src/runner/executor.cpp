@@ -1,4 +1,5 @@
 #include "runner/executor.hpp"
+#include "core/host_info.hpp"
 #include "runner/builder.hpp"
 #include "runner/diff_router.hpp"
 #include "runner/git_workspace.hpp"
@@ -94,4 +95,4 @@ SeriesRunOutcome run_mbox_series(
         build_res.configure_cmd, plan.targets, test_res, finding);
 }
 
-} 
+}
