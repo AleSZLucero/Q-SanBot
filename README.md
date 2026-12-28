@@ -15,8 +15,17 @@ curl -LO https://github.com/AleSZLucero/Q-SanBot/releases/latest/download/qpatch
 tar -xzf qpatchripper-linux-x86_64.tar.gz
 sudo cp -r qpatchripper-linux-x86_64/{bin,share} /usr/local/
 ```
+Or install without `sudo` (e.g. on shared build servers like the GCC Compile Farm): 
 
-Commands:
+```bash
+mkdir -p ~/.local
+cp -r qpatchripper-linux-x86_64/{bin,share} ~/.local/
+export PATH="HOME/.local/bin:PATH"
+```
+(Be careful using Q-PatchRipper on shared nodes T-T)
+
+
+## Commands:
 
 Auto-detect dirty files from 'git diff HEAD' and run targeted sanitizers:
 
