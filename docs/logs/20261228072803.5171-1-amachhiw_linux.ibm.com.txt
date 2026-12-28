@@ -1,0 +1,50 @@
+SanBot v1.0.2 — Dynamic Sanitizer Report
+Host:    aarch64
+Series:  [PATCH v2 1/5] target/ppc: Merge POWER10 and POWER11 exception models into POWER1x
+Msg-ID:  <20261228072803.5171-1-amachhiw@linux.ibm.com>
+Base:    qemu.git master (90f510207e)
+Config:  ../../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --enable-werror --disable-docs --target-list=ppc64-softmmu --cc=ccache clang --cxx=ccache clang++ --extra-ldflags=-fuse-ld=lld
+Tests:   suite:unit suite:qtest-ppc64
+=================================================================
+
+All targeted tests passed cleanly under ASan/LSan/UBSan.
+
+ 92/123 unit - qemu:test-io-channel-buffer                          OK               0.05s   1 subtests passed
+ 93/123 unit - qemu:test-crypto-ivgen                               OK               0.04s   9 subtests passed
+ 94/123 unit - qemu:test-io-channel-socket                          OK               0.18s   9 subtests passed
+ 95/123 unit - qemu:test-timed-average                              OK               0.05s   1 subtests passed
+ 96/123 unit - qemu:test-uuid                                       OK               0.03s   6 subtests passed
+ 97/123 unit - qemu:test-io-channel-websock                         OK               0.05s   7 subtests passed
+ 98/123 unit - qemu:test-image-locking                              OK               0.07s   2 subtests passed
+ 99/123 unit - qemu:test-nested-aio-poll                            OK               0.03s   1 subtests passed
+100/123 unit - qemu:test-crypto-afsplit                             OK               0.18s   4 subtests passed
+101/123 unit - qemu:test-crypto-pbkdf                               SKIP             0.03s
+102/123 unit - qemu:ptimer-test                                     OK               0.10s   576 subtests passed
+103/123 unit - qemu:test-xs-node                                    OK               0.06s   7 subtests passed
+104/123 unit - qemu:test-virtio-dmabuf                              OK               0.05s   6 subtests passed
+105/123 unit - qemu:test-qmp-cmds                                   OK               0.05s   10 subtests passed
+106/123 unit - qemu:test-opts-visitor                               OK               0.29s   33 subtests passed
+107/123 unit - qemu:test-util-sockets                               OK               0.03s   21 subtests passed
+108/123 unit - qemu:test-base64                                     OK               0.02s   4 subtests passed
+109/123 unit - qemu:test-smp-parse                                  OK               0.03s   10 subtests passed
+110/123 unit - qemu:test-vmstate                                    OK               0.04s   25 subtests passed
+111/123 unit - qemu:test-cpr                                        OK               0.04s   1 subtests passed
+112/123 unit - qemu:test-yank                                       OK               0.07s   6 subtests passed
+113/123 unit - qemu:test-ram-discard-manager                        OK               0.07s   18 subtests passed
+114/123 unit - qemu:test-block-accounting                           OK               2.07s   1 subtests passed
+115/123 unit - qemu:test-iov                                        OK               0.65s   6 subtests passed
+116/123 unit - qemu:test-qdev-global-props                          OK               0.09s   4 subtests passed
+117/123 unit - qemu:test-qdev                                       OK               0.02s   2 subtests passed
+118/123 unit - qemu:test-xbzrle                                     OK               0.51s   6 subtests passed
+119/123 unit - qemu:test-util-filemonitor                           OK               0.19s   1 subtests passed
+120/123 unit+qga - qemu:qga-ssh-test                                OK               0.03s
+121/123 unit - qemu:xml-preprocess                                  OK               0.17s
+122/123 unit - qemu:test-char                                       OK               2.19s   40 subtests passed
+123/123 unit - qemu:test-qga                                        OK               4.14s   29 subtests passed
+
+Ok:                120 
+Fail:              0   
+Skipped:           3   
+
+Full log written to /home/runner/work/Q-SanBot/Q-SanBot/.sanbot-data/builds/asan-ubsan-6169309763a46f18/meson-logs/testlog.txt
+
