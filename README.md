@@ -35,6 +35,12 @@ Killpatch mode: build all QEMU targets and run the full cross-arch sanitizer mat
 ```bash
 qpatchripper --killpatch hw/i2c/core.c
 ```
+Include QEMU's experimental Rust support (--enable-rust) alongside Killpatch mode:
+```bash
+qpatchripper --killpatch --extra rust hw/i2c/core.c
+```
+**Note on QEMU Rust support (`--enable-rust`):**
+QEMU's Rust integration is still experimental and relies on `bindgen` + `libclang` to generate FFI bindings against system headers (such as `liburing` / `stdatomic.h`), which can fail to build on hosts with multiple LLVM/Clang installations or mismatched toolchains. Because of this, `--enable-rust` is **only** enabled automatically when a patch modifies files under `rust/`, even in `--killpatch` mode. To force-enable Rust on other changes, pass `--extra rust`.
 
 ## How Q-SanBot works
 
