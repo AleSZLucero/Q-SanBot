@@ -12,6 +12,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <initializer_list>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -31,19 +32,21 @@ void print_usage(const char* prog) noexcept {
     std::fprintf(stdout,
         "Q-PatchRipper %.*s — Local ASan/LSan/UBSan Sanitizer Runner for QEMU\n\n"
         "Usage: %s [OPTIONS] [file1.c file2.c ...]\n\n"
-        "If no files are passed, modified/untracked files from 'git diff HEAD' are used.\n\n"
+        "If no files or --commits are passed, uncommitted/untracked files from 'git diff HEAD' are used.\n\n"
         "Options:\n"
-        "  --extra <item>       Add an extra target (e.g. riscv64-softmmu), test/suite\n"
-        "                       (e.g. suite:block, qtest-x86_64/cxl-test), or 'rust'\n"
-        "  --killpatch          Enable full all-targets build & cross-arch test matrix\n"
-        "  --targeted           Force subsystem-targeted build (default on <16c/32GB)\n"
-        "  --include-slow       Include Meson 'slow' test suite\n"
-        "  --repo-dir <dir>     Path to local QEMU git repository (default: .)\n"
-        "  --config-dir <dir>   Path to directory containing subsystems.toml\n"
-        "  --cache-dir <dir>    Path to persistent sanitizer build profiles\n"
-        "  --jobs <N>           Parallel build jobs for ninja (default: auto-detected)\n"
-        "  --version            Print version information and exit\n"
-        "  --help               Show this help message and exit\n",
+        "  --commits <N>, -n <N> Include files touched in the last N git commits (HEAD~N..HEAD)\n"
+        "  --clean               Wipe cached sanitizer build profiles before configuring\n"
+        "  --extra <item>        Add an extra target (e.g. riscv64-softmmu), test/suite\n"
+        "                        (e.g. suite:block, qtest-x86_64/cxl-test), or 'rust'\n"
+        "  --killpatch           Enable full all-targets build & cross-arch test matrix\n"
+        "  --targeted            Force subsystem-targeted build (default on <16c/32GB)\n"
+        "  --include-slow        Include Meson 'slow' test suite\n"
+        "  --repo-dir <dir>      Path to local QEMU git repository (default: .)\n"
+        "  --config-dir <dir>    Path to directory containing subsystems.toml\n"
+        "  --cache-dir <dir>     Path to persistent sanitizer build profiles\n"
+        "  --jobs <N>            Parallel build jobs for ninja (default: auto-detected)\n"
+        "  --version             Print version information and exit\n"
+        "  --help                Show this help message and exit\n",
         static_cast<int>(kVersion.size()), kVersion.data(), prog);
 }
 
@@ -100,7 +103,7 @@ std::string normalize_repo_relpath(const fs::path& repo_dir, const std::string& 
     return s;
 }
 
-std::vector<std::string> detect_git_dirty_files(const fs::path& repo_dir) {
+std::vector<std::string> detect_git_changed_files(const fs::path& repo_dir, int commit_count) {
     std::vector<std::string> files;
     auto push_lines = [&](std::string_view text) {
         std::size_t pos = 0;
@@ -125,6 +128,16 @@ std::vector<std::string> detect_git_dirty_files(const fs::path& repo_dir) {
 
     sanbot::core::ProcessOptions opts;
     opts.working_dir = repo_dir.string();
+
+    if (commit_count > 0) {
+        const std::string rev_range = "HEAD~" + std::to_string(commit_count) + "..HEAD";
+        auto commit_res = sanbot::core::run_process({"git", "diff", "--name-only", rev_range}, opts);
+        if (!commit_res.spawn_failed && commit_res.exit_code == 0) {
+            push_lines(commit_res.stdout_data);
+        } else {
+            sanbot::log::warn("Failed to read commit range " + rev_range + " (check history depth)");
+        }
+    }
 
     auto diff_res = sanbot::core::run_process({"git", "diff", "--name-only", "HEAD"}, opts);
     if (!diff_res.spawn_failed && diff_res.exit_code == 0) {
@@ -175,7 +188,66 @@ std::string join_items(const std::vector<std::string>& items) {
     return out;
 }
 
-} // namespace
+std::string tail_lines(std::string_view text, std::size_t max_lines) {
+    std::size_t pos = text.size();
+    std::size_t count = 0;
+    while (pos > 0 && count < max_lines) {
+        pos = text.rfind('\n', pos - 1);
+        if (pos == std::string_view::npos) {
+            pos = 0;
+            break;
+        }
+        ++count;
+    }
+    if (pos > 0 && text[pos] == '\n') ++pos;
+    return std::string(text.substr(pos));
+}
+
+std::string slice_around(std::string_view text, std::size_t hit_pos,
+                         std::size_t lines_before, std::size_t lines_after) {
+    std::size_t start = hit_pos;
+    for (std::size_t i = 0; i <= lines_before && start > 0; ++i) {
+        const auto prev = text.rfind('\n', start - 1);
+        if (prev == std::string_view::npos) {
+            start = 0;
+            break;
+        }
+        start = prev;
+    }
+    if (start > 0 && text[start] == '\n') ++start;
+
+    std::size_t end = hit_pos;
+    for (std::size_t i = 0; i <= lines_after && end < text.size(); ++i) {
+        const auto next = text.find('\n', end + 1);
+        if (next == std::string_view::npos) {
+            end = text.size();
+            break;
+        }
+        end = next;
+    }
+    return std::string(text.substr(start, end - start));
+}
+
+std::string extract_console_excerpt(std::string_view text,
+                                    std::initializer_list<std::string_view> markers) {
+    const std::string tail = tail_lines(text, 35);
+    const std::size_t tail_start = text.size() - tail.size();
+
+    std::size_t earliest = std::string_view::npos;
+    for (std::string_view marker : markers) {
+        const auto pos = text.find(marker);
+        if (pos != std::string_view::npos && (earliest == std::string_view::npos || pos < earliest)) {
+            earliest = pos;
+        }
+    }
+
+    if (earliest == std::string_view::npos || earliest >= tail_start) {
+        return tail;
+    }
+    return slice_around(text, earliest, 4, 25) + "\n...\n" + tail;
+}
+
+} 
 
 int main(int argc, char** argv) {
     const sanbot::core::HostResources host = sanbot::core::detect_host_resources();
@@ -184,6 +256,8 @@ int main(int argc, char** argv) {
     std::string config_dir_arg;
     std::string cache_dir_arg;
     int jobs = host.recommended_jobs;
+    int commit_count = 0;
+    bool clean_cache = false;
     bool killpatch = host.full_matrix;
     bool include_slow = false;
     std::vector<std::string> extras;
@@ -200,9 +274,14 @@ int main(int argc, char** argv) {
                          static_cast<int>(kVersion.size()), kVersion.data());
             return 0;
         }
+        if (arg == "--clean")        { clean_cache = true; continue; }
         if (arg == "--killpatch")    { killpatch = true; continue; }
         if (arg == "--targeted")     { killpatch = false; continue; }
         if (arg == "--include-slow") { include_slow = true; continue; }
+        if ((arg == "--commits" || arg == "-n") && i + 1 < argc) {
+            commit_count = std::max(0, std::atoi(argv[++i]));
+            continue;
+        }
         if (arg == "--extra" && i + 1 < argc)      { extras.emplace_back(argv[++i]); continue; }
         if (arg == "--repo-dir" && i + 1 < argc)   { repo_dir_arg = argv[++i]; continue; }
         if (arg == "--config-dir" && i + 1 < argc) { config_dir_arg = argv[++i]; continue; }
@@ -237,11 +316,11 @@ int main(int argc, char** argv) {
             changed_files.push_back(normalize_repo_relpath(repo_dir, rf));
         }
     } else {
-        changed_files = detect_git_dirty_files(repo_dir);
+        changed_files = detect_git_changed_files(repo_dir, commit_count);
     }
 
     if (changed_files.empty()) {
-        sanbot::log::info("No files specified and no uncommitted changes found in " + repo_dir.string());
+        sanbot::log::info("No files specified and no uncommitted/committed changes found in " + repo_dir.string());
         return 0;
     }
 
@@ -264,6 +343,11 @@ int main(int argc, char** argv) {
         ? (repo_dir / ".qpatchripper-builds")
         : fs::weakly_canonical(cache_dir_arg, ec);
     const fs::path builds_root = cache_root / "builds";
+
+    if (clean_cache && fs::exists(builds_root, ec)) {
+        sanbot::log::info("Cleaning cached sanitizer build profiles in " + builds_root.string() + "...");
+        fs::remove_all(builds_root, ec);
+    }
     fs::create_directories(builds_root, ec);
 
     std::fprintf(stdout,
@@ -291,7 +375,11 @@ int main(int argc, char** argv) {
         const fs::path fail_log = cache_root / "last-run.log";
         std::ofstream ofs(fail_log);
         if (ofs.is_open()) ofs << build_res.raw_detail;
-        std::fprintf(stderr, "Full build log written to: %s\n", fail_log.c_str());
+        const std::string excerpt = extract_console_excerpt(
+            build_res.raw_detail, {"FAILED: ", ": error: ", "ld.lld: error:"});
+        std::fprintf(stderr, "\n%s\n------------------------------------------------------------------------\n"
+                             "Full build log written to: %s\n",
+                     excerpt.c_str(), fail_log.c_str());
         return 1;
     }
 
@@ -320,19 +408,25 @@ int main(int argc, char** argv) {
     std::fprintf(stdout, "\n------------------------------------------------------------------------\n");
     if (finding.detected) {
         std::fprintf(stderr,
-            "[RIPPED!] %s\n"
+            "[RIPPED!] %s\n\n%s\n"
+            "------------------------------------------------------------------------\n"
             "Full log: %s\n",
             finding.summary.c_str(),
+            finding.clean_report.c_str(),
             report_path.string().c_str());
         return 2;
     }
 
     if (test_res.timed_out || test_res.exit_code != 0) {
+        const std::string excerpt = extract_console_excerpt(
+            test_res.combined_log, {"FAIL          ", "ERROR           ", "TIMEOUT        "});
         std::fprintf(stderr,
-            "[FAIL] Tests exited with code %d%s\n"
+            "[FAIL] Tests exited with code %d%s\n\n%s\n"
+            "------------------------------------------------------------------------\n"
             "Full log: %s\n",
             test_res.exit_code,
             test_res.timed_out ? " (TIMED OUT)" : "",
+            excerpt.c_str(),
             report_path.string().c_str());
         return 1;
     }
