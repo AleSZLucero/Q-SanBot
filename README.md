@@ -44,6 +44,10 @@ Remove the entire .qpatchripper-builds cache directory to free disk space:
 ```bash
 qpatchripper --cleanall
 ```
+Preview the resolved subsystems, QEMU targets, and tests without compiling or running:
+```bash
+qpatchripper --dry-run --commits 2
+```
 Sanitize a specific file using smart subsystem & QGraph routing:
 ```bash
 qpatchripper hw/i2c/core.c
