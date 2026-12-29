@@ -8,11 +8,14 @@
 #include "runner/test_runner.hpp"
 
 #include <algorithm>
+#include <chrono>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <initializer_list>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -35,6 +38,7 @@ void print_usage(const char* prog) noexcept {
         "If no files or --commits are passed, uncommitted/untracked files from 'git diff HEAD' are used.\n\n"
         "Options:\n"
         "  --commits <N>, -n <N> Include files touched in the last N git commits (HEAD~N..HEAD)\n"
+        "  --dry-run             Show resolved subsystems, targets, and tests without building/running\n"
         "  --clean               Wipe cached sanitizer build profiles before configuring\n"
         "  --cleanall            Remove the entire .qpatchripper-builds cache directory and exit\n"
         "  --extra <item>        Add an extra target (e.g. riscv64-softmmu), test/suite\n"
@@ -189,6 +193,174 @@ std::string join_items(const std::vector<std::string>& items) {
     return out;
 }
 
+bool tool_available(const std::string& bin) noexcept {
+    auto res = sanbot::core::run_process({bin, "--version"});
+    return !res.spawn_failed && res.exit_code == 0;
+}
+
+fs::path compute_expected_build_dir(const fs::path& builds_root,
+                                    const std::vector<std::string>& targets,
+                                    bool rust_enabled) {
+    std::string key;
+    if (targets.empty() || std::find(targets.begin(), targets.end(), "all") != targets.end()) {
+        key = "all-targets";
+    } else {
+        std::vector<std::string> sorted = targets;
+        std::sort(sorted.begin(), sorted.end());
+        sorted.erase(std::unique(sorted.begin(), sorted.end()), sorted.end());
+        for (std::size_t i = 0; i < sorted.size(); ++i) {
+            if (i > 0) key.push_back(',');
+            key.append(sorted[i]);
+        }
+    }
+    if (rust_enabled) {
+        key += "+rust";
+    }
+
+    std::uint64_t hash = 14695981039346656037ULL;
+    for (char ch : key) {
+        hash ^= static_cast<std::uint64_t>(static_cast<unsigned char>(ch));
+        hash *= 1099511628211ULL;
+    }
+
+    char hex[20]{};
+    std::snprintf(hex, sizeof(hex), "%016llx", static_cast<unsigned long long>(hash));
+    return builds_root / (std::string("asan-ubsan-") + hex);
+}
+
+void print_dry_run_plan(const fs::path& repo_dir,
+                        const fs::path& config_dir,
+                        const fs::path& cache_root,
+                        const fs::path& builds_root,
+                        const sanbot::core::HostResources& host,
+                        const std::vector<std::string>& changed_files,
+                        const sanbot::runner::ExecutionPlan& base_plan,
+                        bool touches_rust,
+                        bool include_slow,
+                        bool clean_cache,
+                        int jobs) {
+    std::error_code ec;
+    const bool rust_effective = touches_rust && tool_available("rustc") && tool_available("bindgen");
+    const fs::path expected_build_dir = compute_expected_build_dir(
+        builds_root, base_plan.targets, rust_effective);
+    const bool cache_hit = !clean_cache && fs::exists(expected_build_dir / "build.ninja", ec);
+
+    sanbot::runner::ExecutionPlan resolved_plan = base_plan;
+    std::vector<std::string> pruned_tests;
+    std::vector<std::string> qgraph_notes;
+
+    if (cache_hit) {
+        const fs::path qemu_run = expected_build_dir / "run";
+        const fs::path qemu_meson = expected_build_dir / "pyvenv" / "bin" / "meson";
+        std::vector<std::string> list_argv;
+        if (fs::exists(qemu_run, ec)) {
+            list_argv = {qemu_run.string(), "meson", "test", "--list"};
+        } else if (fs::exists(qemu_meson, ec)) {
+            list_argv = {qemu_meson.string(), "test", "--list"};
+        } else {
+            list_argv = {"meson", "test", "--list"};
+        }
+        if (!include_slow) {
+            list_argv.emplace_back("--no-suite");
+            list_argv.emplace_back("slow");
+        }
+
+        sanbot::core::ProcessOptions list_opts;
+        list_opts.working_dir = expected_build_dir.string();
+        list_opts.timeout = std::chrono::seconds(20);
+        auto list_res = sanbot::core::run_process(list_argv, list_opts);
+        if (!list_res.spawn_failed && !list_res.timed_out && list_res.exit_code == 0) {
+            sanbot::runner::augment_plan_with_meson_tests(
+                resolved_plan, changed_files, list_res.stdout_data);
+            pruned_tests = sanbot::runner::filter_unavailable_meson_tests(
+                resolved_plan, list_res.stdout_data);
+        }
+
+        const fs::path qos_bin = expected_build_dir / "tests" / "qtest" / "qos-test";
+        if (!include_slow && fs::exists(qos_bin, ec)) {
+            for (const auto& pruned : pruned_tests) {
+                constexpr std::string_view qos_suffix = "/qos-test";
+                if (std::string_view(pruned).starts_with("qtest-") &&
+                    std::string_view(pruned).ends_with(qos_suffix)) {
+                    const std::string arch = pruned.substr(6, pruned.size() - 6 - qos_suffix.size());
+                    const fs::path qemu_bin = expected_build_dir / ("qemu-system-" + arch);
+                    if (!fs::exists(qemu_bin, ec)) continue;
+
+                    sanbot::core::ProcessOptions qopts;
+                    qopts.working_dir = expected_build_dir.string();
+                    qopts.timeout = std::chrono::seconds(15);
+                    qopts.extra_env = {"QTEST_QEMU_BINARY=" + qemu_bin.string()};
+                    auto qres = sanbot::core::run_process({qos_bin.string(), "-l"}, qopts);
+                    if (!qres.spawn_failed && !qres.timed_out && qres.exit_code == 0) {
+                        const auto subpaths = sanbot::runner::resolve_qgraph_subpaths(
+                            changed_files, qres.stdout_data);
+                        for (const auto& sp : subpaths) {
+                            qgraph_notes.push_back("qtest-" + arch + "/qos-test -p " + sp);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    std::fprintf(stdout,
+        "========================================================================\n"
+        " Q-PatchRipper %.*s — DRY RUN (No files modified, no build started)\n"
+        "========================================================================\n"
+        " Repo dir:   %s\n"
+        " Config dir: %s\n"
+        " Cache dir:  %s\n"
+        " Build dir:  %s (%s)\n"
+        " Host:       %s (%d cores, %llu MiB RAM, -j%d)\n"
+        " Mode:       %s | Slow suite: %s | Rust: %s\n"
+        "------------------------------------------------------------------------\n"
+        " Files (%zu):\n",
+        static_cast<int>(kVersion.size()), kVersion.data(),
+        repo_dir.string().c_str(),
+        config_dir.string().c_str(),
+        cache_root.string().c_str(),
+        expected_build_dir.string().c_str(),
+        clean_cache ? "CLEAN requested -> fresh configure"
+                    : (cache_hit ? "CACHED build.ninja found" : "CACHE MISS -> will configure"),
+        host.arch.c_str(), host.cpu_cores,
+        static_cast<unsigned long long>(host.ram_mib), jobs,
+        resolved_plan.full_targets ? "KILLPATCH (all-targets)" : "TARGETED (smart-route)",
+        include_slow ? "enabled" : "disabled (quick)",
+        rust_effective ? "enabled (--enable-rust)" : "disabled",
+        changed_files.size());
+
+    for (const auto& f : changed_files) {
+        std::fprintf(stdout, "   - %s\n", f.c_str());
+    }
+
+    std::fprintf(stdout,
+        " Subsystems: %s\n"
+        " Targets:    %s\n"
+        " Tests (%zu):\n",
+        resolved_plan.matched_subsystems.empty()
+            ? "default-fallback"
+            : join_items(resolved_plan.matched_subsystems).c_str(),
+        join_items(resolved_plan.targets).c_str(),
+        resolved_plan.tests.size());
+
+    for (const auto& t : resolved_plan.tests) {
+        std::fprintf(stdout, "   - %s\n", t.c_str());
+    }
+    for (const auto& qg : qgraph_notes) {
+        std::fprintf(stdout, "   - %s [QGraph subtree]\n", qg.c_str());
+    }
+    if (!pruned_tests.empty()) {
+        std::fprintf(stdout, " Excluded slow tests (%s): %s\n",
+                     cache_hit ? "substituted by QGraph where applicable" : "requires --include-slow",
+                     join_items(pruned_tests).c_str());
+    } else if (!cache_hit && !include_slow) {
+        std::fprintf(stdout,
+                     " Note: Per-device Meson qtests and QGraph subtrees will be auto-discovered\n"
+                     "       from 'meson test --list' right after configure finishes.\n");
+    }
+    std::fprintf(stdout, "========================================================================\n");
+}
+
 std::string tail_lines(std::string_view text, std::size_t max_lines) {
     std::size_t pos = text.size();
     std::size_t count = 0;
@@ -248,7 +420,7 @@ std::string extract_console_excerpt(std::string_view text,
     return slice_around(text, earliest, 4, 25) + "\n...\n" + tail;
 }
 
-} 
+} // namespace
 
 int main(int argc, char** argv) {
     const sanbot::core::HostResources host = sanbot::core::detect_host_resources();
@@ -258,6 +430,7 @@ int main(int argc, char** argv) {
     std::string cache_dir_arg;
     int jobs = host.recommended_jobs;
     int commit_count = 0;
+    bool dry_run = false;
     bool clean_cache = false;
     bool clean_all = false;
     bool killpatch = host.full_matrix;
@@ -276,6 +449,7 @@ int main(int argc, char** argv) {
                          static_cast<int>(kVersion.size()), kVersion.data());
             return 0;
         }
+        if (arg == "--dry-run")      { dry_run = true; continue; }
         if (arg == "--clean")        { clean_cache = true; continue; }
         if (arg == "--cleanall")     { clean_all = true; continue; }
         if (arg == "--killpatch")    { killpatch = true; continue; }
@@ -311,6 +485,10 @@ int main(int argc, char** argv) {
         : fs::weakly_canonical(cache_dir_arg, ec);
 
     if (clean_all) {
+        if (dry_run) {
+            std::fprintf(stdout, "[DRY-RUN] Would remove %s\n", cache_root.string().c_str());
+            return 0;
+        }
         if (fs::exists(cache_root, ec)) {
             const auto removed = fs::remove_all(cache_root, ec);
             if (ec) {
@@ -363,6 +541,13 @@ int main(int argc, char** argv) {
     apply_extra_items(plan, extras, touches_rust);
 
     const fs::path builds_root = cache_root / "builds";
+
+    if (dry_run) {
+        print_dry_run_plan(
+            repo_dir, config_dir, cache_root, builds_root, host,
+            changed_files, plan, touches_rust, include_slow, clean_cache, jobs);
+        return 0;
+    }
 
     if (clean_cache && fs::exists(builds_root, ec)) {
         sanbot::log::info("Cleaning cached sanitizer build profiles in " + builds_root.string() + "...");
