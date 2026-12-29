@@ -29,9 +29,20 @@ export PATH="$HOME/.local/bin:$PATH"
 ## Commands:
 
 Auto-detect dirty files from 'git diff HEAD' and run targeted sanitizers:
-
 ```bash
 qpatchripper
+```
+Sanitize files modified across the last N commits (e.g. a 3-patch series before git send-email):
+```bash
+qpatchripper --commits 3
+```
+Wipe cached sanitizer build profiles and force a clean reconfigure:
+```bash
+qpatchripper --clean hw/i2c/core.c
+```
+Remove the entire .qpatchripper-builds cache directory to free disk space:
+```bash
+qpatchripper --cleanall
 ```
 Sanitize a specific file using smart subsystem & QGraph routing:
 ```bash
