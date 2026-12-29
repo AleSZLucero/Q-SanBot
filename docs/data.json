@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-29T13:31:22Z",
+  "generated_at": "2026-12-29T14:04:53Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261229-qtest-accept-clear-timeout-v1-1-779678a3cc52@gmail.com",
+      "subject": "[PATCH] qtest: clear SO_RCVTIMEO on accepted sockets",
+      "author": "Tim Pambor <timpambor@gmail.com>",
+      "date": "Tue, 29 Dec 2026 14:31:10 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261229-qtest-accept-clear-timeout-v1-1-779678a3cc52@gmail.com/",
+      "log_file": "logs/20261229-qtest-accept-clear-timeout-v1-1-779678a3cc52_gmail.com.txt"
+    },
     {
       "id": "20261229124945.2999009-1-maobibo@loongson.cn",
       "subject": "[PATCH 1/2] target/loongarch: Add MSG interrupt mask support",
