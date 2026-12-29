@@ -1,8 +1,56 @@
 {
-  "generated_at": "2026-12-29T12:31:47Z",
+  "generated_at": "2026-12-29T13:09:13Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261229124945.2999009-1-maobibo@loongson.cn",
+      "subject": "[PATCH 1/2] target/loongarch: Add MSG interrupt mask support",
+      "author": "Bibo Mao <maobibo@loongson.cn>",
+      "date": "Tue, 29 Dec 2026 20:49:43 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["loongarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261229124945.2999009-1-maobibo@loongson.cn/",
+      "log_file": "logs/20261229124945.2999009-1-maobibo_loongson.cn.txt"
+    },
+    {
+      "id": "20261229081721.457-1-luob87709@gmail.com",
+      "subject": "[PATCH 0/5] hw/virtio: bind BHs, NIC, and timers to transport reentrancy guard",
+      "author": "Bin Luo <luob87709@gmail.com>",
+      "date": "Tue, 29 Dec 2026 16:17:19 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261229081721.457-1-luob87709@gmail.com/",
+      "log_file": "logs/20261229081721.457-1-luob87709_gmail.com.txt"
+    },
+    {
+      "id": "20261229114608.1514535-1-chee.yin.wong@intel.com",
+      "subject": "[PATCH 1/2] hw/usb/hcd-xhci: Avoid ~2s isoch stall when main loop is delayed",
+      "author": "\"Wong, Chee Yin\" <chee.yin.wong@intel.com>",
+      "date": "Tue, 29 Dec 2026 19:50:20 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261229114608.1514535-1-chee.yin.wong@intel.com/",
+      "log_file": "logs/20261229114608.1514535-1-chee.yin.wong_intel.com.txt"
+    },
+    {
+      "id": "179854791848.43532.8107273673713394005@gmail.com",
+      "subject": "[PATCH RFC] virtio-blk: reject migration on logical block size mismatch",
+      "author": "Hanyang Zhou <justiceupholdyqm@gmail.com>",
+      "date": "Tue, 29 Dec 2026 20:38:38 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/179854791848.43532.8107273673713394005@gmail.com/",
+      "log_file": "logs/179854791848.43532.8107273673713394005_gmail.com.txt"
+    },
     {
       "id": "20261229115314.2458236-1-richard.henderson@linaro.org",
       "subject": "[PULL 01/36] tcg: report error instead of asserting on undersized tb-size",
