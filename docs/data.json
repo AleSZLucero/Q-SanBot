@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-29T15:31:40Z",
+  "generated_at": "2026-12-29T16:05:01Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261229145532.53540-1-philmd@mailo.com",
+      "subject": "[PULL 000/159] Misc HW patches for 2026-12-29",
+      "author": "Philippe Mathieu-Daudé <philmd@mailo.com>",
+      "date": "Tue, 29 Dec 2026 15:52:52 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["s390x-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261229145532.53540-1-philmd@mailo.com/",
+      "log_file": "logs/20261229145532.53540-1-philmd_mailo.com.txt"
+    },
     {
       "id": "20261229144328.3024415-1-alex.bennee@linaro.org",
       "subject": "[RFC PATCH] tests/tcg: restore sparc64-linux-user tests",
