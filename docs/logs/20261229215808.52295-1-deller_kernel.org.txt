@@ -1,0 +1,50 @@
+SanBot v1.0.5 — Dynamic Sanitizer Report
+Host:    aarch64
+Series:  [PATCH v3] linux-user: Fix msgrcv() testcase on sparc
+Msg-ID:  <20261229215808.52295-1-deller@kernel.org>
+Base:    qemu.git master (a8576ec53c)
+Config:  ../../worktree-run/configure --enable-asan --enable-ubsan --enable-debug --enable-werror --disable-docs --target-list=x86_64-linux-user,aarch64-linux-user,riscv64-linux-user,hexagon-linux-user --cc=ccache clang --cxx=ccache clang++ --extra-ldflags=-fuse-ld=lld
+Tests:   suite:unit
+=================================================================
+
+All targeted tests passed cleanly under ASan/LSan/UBSan.
+
+10/42 unit - qemu:test-clone-visitor          OK               0.04s   7 subtests passed
+11/42 unit - qemu:test-error-report           OK               0.22s   5 subtests passed
+12/42 unit - qemu:test-qobject-output-visitor OK               0.21s   16 subtests passed
+13/42 unit - qemu:test-forward-visitor        OK               0.05s   7 subtests passed
+14/42 unit - qemu:test-string-output-visitor  OK               0.04s   16 subtests passed
+15/42 unit - qemu:test-string-input-visitor   OK               0.09s   8 subtests passed
+16/42 unit - qemu:test-bitmap                 OK               0.03s   2 subtests passed
+17/42 unit - qemu:test-resv-mem               OK               0.04s   3 subtests passed
+18/42 unit - qemu:test-qobject-input-visitor  OK               0.35s   42 subtests passed
+19/42 unit - qemu:test-x86-topo               OK               0.05s   1 subtests passed
+20/42 unit - qemu:test-div128                 OK               0.04s   2 subtests passed
+21/42 unit - qemu:test-shift128               OK               0.04s   2 subtests passed
+22/42 unit - qemu:test-mul64                  OK               0.04s   2 subtests passed
+23/42 unit - qemu:test-cutils                 OK               0.16s   180 subtests passed
+24/42 unit - qemu:test-int128                 OK               0.03s   11 subtests passed
+25/42 unit - qemu:test-qdist                  OK               0.06s   8 subtests passed
+26/42 unit - qemu:test-qtree                  OK               0.05s   4 subtests passed
+27/42 unit - qemu:test-bitops                 OK               0.03s   6 subtests passed
+28/42 unit - qemu:test-bitcnt                 OK               0.04s   4 subtests passed
+29/42 unit - qemu:test-visitor-serialization  OK               0.52s   156 subtests passed
+30/42 unit - qemu:check-qom-interface         OK               0.02s   2 subtests passed
+31/42 unit - qemu:test-qgraph                 OK               0.10s   23 subtests passed
+32/42 unit - qemu:test-qemu-opts              OK               0.05s   19 subtests passed
+33/42 unit - qemu:check-qom-proplist          OK               0.08s   13 subtests passed
+34/42 unit - qemu:test-logging                OK               0.04s   4 subtests passed
+35/42 unit - qemu:test-keyval                 OK               0.07s   13 subtests passed
+36/42 unit - qemu:test-interval-tree          OK               0.03s   6 subtests passed
+37/42 unit - qemu:test-qapi-util              OK               0.05s   2 subtests passed
+38/42 unit - qemu:test-fifo                   OK               0.04s   10 subtests passed
+39/42 unit - qemu:test-envlist                OK               0.04s   5 subtests passed
+40/42 unit - qemu:xml-preprocess              OK               0.20s
+41/42 unit - qemu:check-qjson                 OK               4.23s   31 subtests passed
+42/42 unit - qemu:test-qht                    OK               3.68s   2 subtests passed
+
+Ok:                42  
+Fail:              0   
+
+Full log written to /home/runner/work/Q-SanBot/Q-SanBot/.sanbot-data/builds/asan-ubsan-bc2e280d7c33af54/meson-logs/testlog.txt
+
