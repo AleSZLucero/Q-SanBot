@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-29T16:31:23Z",
+  "generated_at": "2026-12-29T17:03:24Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "tencent_A2C2B9040D4EAFE8EA95A67247963380E006@qq.com",
+      "subject": "[PATCH v2] linux-user/loongarch64: Deliver SIGSEGV for failed bounds checks",
+      "author": "Quintin Kong <quintin.kong@foxmail.com>",
+      "date": "Tue, 29 Dec 2026 11:58:53 -0500",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user", "hexagon-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/tencent_A2C2B9040D4EAFE8EA95A67247963380E006@qq.com/",
+      "log_file": "logs/tencent_A2C2B9040D4EAFE8EA95A67247963380E006_qq.com.txt"
+    },
     {
       "id": "20261229145532.53540-1-philmd@mailo.com",
       "subject": "[PULL 000/159] Misc HW patches for 2026-12-29",
