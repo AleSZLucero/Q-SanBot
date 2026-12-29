@@ -1,20 +1,8 @@
 {
-  "generated_at": "2026-12-29T22:02:24Z",
+  "generated_at": "2026-12-29T22:31:36Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
-    {
-      "id": "20261229215808.52295-1-deller@kernel.org",
-      "subject": "[PATCH v3] linux-user: Fix msgrcv() testcase on sparc",
-      "author": "Helge Deller <deller@kernel.org>",
-      "date": "Tue, 29 Dec 2026 22:51:21 +0100",
-      "inboxes": ["qemu-devel"],
-      "status": "PASS",
-      "error_type": null,
-      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user", "hexagon-linux-user"],
-      "lore_url": "https://lore.kernel.org/all/20261229215808.52295-1-deller@kernel.org/",
-      "log_file": "logs/20261229215808.52295-1-deller_kernel.org.txt"
-    },
     {
       "id": "20261229145532.53540-1-philmd@mailo.com",
       "subject": "[PULL 000/159] Misc HW patches for 2026-12-29",
@@ -26,6 +14,18 @@
       "targets": ["s390x-softmmu"],
       "lore_url": "https://lore.kernel.org/all/20261229145532.53540-1-philmd@mailo.com/",
       "log_file": "logs/20261229145532.53540-1-philmd_mailo.com.txt"
+    },
+    {
+      "id": "20261229215808.52295-1-deller@kernel.org",
+      "subject": "[PATCH v3] linux-user: Fix msgrcv() testcase on sparc",
+      "author": "Helge Deller <deller@kernel.org>",
+      "date": "Tue, 29 Dec 2026 22:51:21 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user", "hexagon-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/20261229215808.52295-1-deller@kernel.org/",
+      "log_file": "logs/20261229215808.52295-1-deller_kernel.org.txt"
     },
     {
       "id": "DU2P193MB22115DA0501870F994626B21FF21A@DU2P193MB2211.EURP193.PROD.OUTLOOK.COM",
