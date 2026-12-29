@@ -90,18 +90,33 @@ std::vector<std::string> extract_device_tokens(const std::vector<std::string>& c
         }
         push_unique(tokens, norm);
 
-        for (std::string_view suf : {"-core", "-common", "-pci", "-mmio", "-sysbus"}) {
+        for (std::string_view suf : {"-core", "-common", "-pci", "-mmio", "-sysbus", "-device", "-host"}) {
             if (norm.size() > suf.size() + 2 && std::string_view(norm).ends_with(suf)) {
                 push_unique(tokens, norm.substr(0, norm.size() - suf.size()));
             }
         }
-        for (std::string_view pre : {"i2c-mux-", "pci-", "virtio-"}) {
+        for (std::string_view pre : {"i2c-mux-", "pci-", "virtio-", "hcd-", "usb-", "acpi-", "tpm-"}) {
             if (norm.size() > pre.size() + 2 && std::string_view(norm).starts_with(pre)) {
                 push_unique(tokens, norm.substr(pre.size()));
             }
         }
     }
     return tokens;
+}
+
+bool matches_bounded_token(std::string_view test_leaf, std::string_view token) noexcept {
+    if (token.size() < 4 || test_leaf.size() < token.size()) return false;
+    std::size_t pos = 0;
+    while ((pos = test_leaf.find(token, pos)) != std::string_view::npos) {
+        const bool left_ok = (pos == 0 || test_leaf[pos - 1] == '-' || test_leaf[pos - 1] == '_');
+        const std::size_t end = pos + token.size();
+        const bool right_ok = (end == test_leaf.size() || test_leaf[end] == '-' || test_leaf[end] == '_');
+        if (left_ok && right_ok) {
+            return true;
+        }
+        pos += 1;
+    }
+    return false;
 }
 
 }
@@ -179,6 +194,8 @@ ExecutionPlan build_execution_plan(
     }
 
     const bool is_arm64 = (host_arch == "aarch64" || host_arch == "arm64");
+    const bool touches_hw = std::any_of(relevant_files.begin(), relevant_files.end(),
+                                        [](const std::string& f) { return std::string_view(f).starts_with("hw/"); });
 
     if (plan.targets.empty()) {
         if (!config.default_targets.empty()) {
@@ -197,6 +214,8 @@ ExecutionPlan build_execution_plan(
             plan.tests.emplace_back("suite:unit");
             if (is_arm64) {
                 plan.tests.emplace_back("suite:qtest-aarch64");
+            } else if (touches_hw) {
+                plan.tests.emplace_back("qtest-x86_64/device-introspect-test");
             }
         }
     }
@@ -225,26 +244,32 @@ void augment_plan_with_meson_tests(
 
         if (target.ends_with(softmmu_suffix)) {
             const std::string arch = target.substr(0, target.size() - softmmu_suffix.size());
-            const std::string qtest_prefix = "qtest-" + arch;
-            const std::string tcg_prefix = "tcg-" + arch + "-softmmu";
+            const std::string qtest_prefix = "qtest-" + arch + "/";
+            const std::string tcg_prefix = "tcg-" + arch + "-softmmu/";
 
             const bool has_qtest_suite =
                 has_global_qtest ||
-                (std::find(plan.tests.begin(), plan.tests.end(), "suite:" + qtest_prefix) != plan.tests.end());
+                (std::find(plan.tests.begin(), plan.tests.end(), "suite:qtest-" + arch) != plan.tests.end());
 
-            for (const auto& stem : stems) {
-                if (!has_qtest_suite) {
-                    const std::string c1 = qtest_prefix + "/" + stem + "-test";
-                    const std::string c2 = qtest_prefix + "/" + stem;
-                    for (const auto& cand : {c1, c2}) {
-                        if (std::find(registered.begin(), registered.end(), cand) != registered.end()) {
-                            push_unique(plan.tests, cand);
+            for (const auto& reg : registered) {
+                std::string_view reg_sv(reg);
+                if (!has_qtest_suite && reg_sv.starts_with(qtest_prefix)) {
+                    std::string_view leaf = reg_sv.substr(qtest_prefix.size());
+                    for (const auto& stem : stems) {
+                        if (leaf == stem || leaf == (stem + "-test") ||
+                            matches_bounded_token(leaf, stem)) {
+                            push_unique(plan.tests, reg);
+                            break;
                         }
                     }
-                }
-                const std::string tcg_cand = tcg_prefix + "/" + stem;
-                if (std::find(registered.begin(), registered.end(), tcg_cand) != registered.end()) {
-                    push_unique(plan.tests, tcg_cand);
+                } else if (reg_sv.starts_with(tcg_prefix)) {
+                    std::string_view leaf = reg_sv.substr(tcg_prefix.size());
+                    for (const auto& stem : stems) {
+                        if (leaf == stem) {
+                            push_unique(plan.tests, reg);
+                            break;
+                        }
+                    }
                 }
             }
         } else if (target.ends_with(linux_user_suffix)) {
