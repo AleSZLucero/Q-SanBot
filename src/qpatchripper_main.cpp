@@ -36,6 +36,7 @@ void print_usage(const char* prog) noexcept {
         "Options:\n"
         "  --commits <N>, -n <N> Include files touched in the last N git commits (HEAD~N..HEAD)\n"
         "  --clean               Wipe cached sanitizer build profiles before configuring\n"
+        "  --cleanall            Remove the entire .qpatchripper-builds cache directory and exit\n"
         "  --extra <item>        Add an extra target (e.g. riscv64-softmmu), test/suite\n"
         "                        (e.g. suite:block, qtest-x86_64/cxl-test), or 'rust'\n"
         "  --killpatch           Enable full all-targets build & cross-arch test matrix\n"
@@ -258,6 +259,7 @@ int main(int argc, char** argv) {
     int jobs = host.recommended_jobs;
     int commit_count = 0;
     bool clean_cache = false;
+    bool clean_all = false;
     bool killpatch = host.full_matrix;
     bool include_slow = false;
     std::vector<std::string> extras;
@@ -275,6 +277,7 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (arg == "--clean")        { clean_cache = true; continue; }
+        if (arg == "--cleanall")     { clean_all = true; continue; }
         if (arg == "--killpatch")    { killpatch = true; continue; }
         if (arg == "--targeted")     { killpatch = false; continue; }
         if (arg == "--include-slow") { include_slow = true; continue; }
@@ -301,6 +304,26 @@ int main(int argc, char** argv) {
     if (ec || !fs::exists(repo_dir / "configure", ec)) {
         sanbot::log::error("Target directory does not look like a QEMU source tree (missing ./configure): " + repo_dir_arg);
         return 1;
+    }
+
+    const fs::path cache_root = cache_dir_arg.empty()
+        ? (repo_dir / ".qpatchripper-builds")
+        : fs::weakly_canonical(cache_dir_arg, ec);
+
+    if (clean_all) {
+        if (fs::exists(cache_root, ec)) {
+            const auto removed = fs::remove_all(cache_root, ec);
+            if (ec) {
+                sanbot::log::error("Failed to remove cache directory " + cache_root.string() + ": " + ec.message());
+                return 1;
+            }
+            std::fprintf(stdout, "Removed %s (%llu entries deleted).\n",
+                         cache_root.string().c_str(),
+                         static_cast<unsigned long long>(removed));
+        } else {
+            std::fprintf(stdout, "Cache directory does not exist: %s\n", cache_root.string().c_str());
+        }
+        return 0;
     }
 
     const fs::path config_dir = resolve_config_dir(config_dir_arg, repo_dir);
@@ -339,9 +362,6 @@ int main(int argc, char** argv) {
 
     apply_extra_items(plan, extras, touches_rust);
 
-    const fs::path cache_root = cache_dir_arg.empty()
-        ? (repo_dir / ".qpatchripper-builds")
-        : fs::weakly_canonical(cache_dir_arg, ec);
     const fs::path builds_root = cache_root / "builds";
 
     if (clean_cache && fs::exists(builds_root, ec)) {
