@@ -8,7 +8,7 @@ Hi :), `Q-SanBot` is a lightweight C++20 service that tracks lore.kernel.org mai
 
 ## Local CLI: Q-PatchRipper (`qpatchripper`)
 
-Want to catch ASan/LSan/UBSan bugs locally before running `git send-email`? Download the standalone release tarball for Linux (`x86_64` or `aarch64`):
+Want to catch ASan/LSan/UBSan bugs locally before running git send-email? Download the standalone release tarball for Linux (`x86_64` or `aarch64`):
 
 ```bash
 curl -LO https://github.com/AleSZLucero/Q-SanBot/releases/latest/download/qpatchripper-linux-x86_64.tar.gz
@@ -65,7 +65,7 @@ Include QEMU's experimental Rust support (--enable-rust) alongside Killpatch mod
 qpatchripper --killpatch --extra rust hw/i2c/core.c
 ```
 **Note on QEMU Rust support (`--enable-rust`):**
-QEMU's Rust integration is still experimental and relies on `bindgen` + `libclang` to generate FFI bindings against system headers (such as `liburing` / `stdatomic.h`), which can fail to build on hosts with multiple LLVM/Clang installations or mismatched toolchains. Because of this, `--enable-rust` is **only** enabled automatically when a patch modifies files under `rust/`, even in `--killpatch` mode. To force-enable Rust on other changes, pass `--extra rust`.
+QEMU's Rust integration is still experimental and relies on bindgen + libclang to generate FFI bindings against system headers (such as liburing / stdatomic.h), which can fail to build on hosts with multiple LLVM/Clang installations or mismatched toolchains. Because of this, `--enable-rust` is **only** enabled automatically when a patch modifies files under `rust/`, even in `--killpatch` mode. To force-enable Rust on other changes, pass `--extra rust`.
 
 ## How Q-SanBot works
 
