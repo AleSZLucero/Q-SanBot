@@ -1,8 +1,32 @@
 {
-  "generated_at": "2026-12-29T11:31:39Z",
+  "generated_at": "2026-12-29T12:02:56Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261229115314.2458236-1-richard.henderson@linaro.org",
+      "subject": "[PULL 01/36] tcg: report error instead of asserting on undersized tb-size",
+      "author": "Richard Henderson <richard.henderson@linaro.org>",
+      "date": "Tue, 29 Dec 2026 22:52:39 +1100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261229115314.2458236-1-richard.henderson@linaro.org/",
+      "log_file": "logs/20261229115314.2458236-1-richard.henderson_linaro.org.txt"
+    },
+    {
+      "id": "20261229115314.2458236-2-richard.henderson@linaro.org",
+      "subject": "[PATCH] bp_wp_hit is system-only",
+      "author": "Richard Henderson <richard.henderson@linaro.org>",
+      "date": "Tue, 29 Dec 2026 22:52:37 +1100",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261229115314.2458236-2-richard.henderson@linaro.org/",
+      "log_file": "logs/20261229115314.2458236-2-richard.henderson_linaro.org.txt"
+    },
     {
       "id": "20261229064907.686400-1-ma.mandourr@gmail.com",
       "subject": "[PATCH v2] target/riscv/tcg: check PMP only for the bytes in the current page",
