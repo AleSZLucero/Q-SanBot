@@ -1,8 +1,32 @@
 {
-  "generated_at": "2026-12-29T00:01:24Z",
+  "generated_at": "2026-12-29T00:37:54Z",
   "daemon_version": "1.0.4",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261229-modern-nic-v1-0-f5ebe653144c@gmail.com",
+      "subject": "[PATCH 1/2] qapi: split parsing out of qobject_input_visitor_new_str()",
+      "author": "Tim Pambor <timpambor@gmail.com>",
+      "date": "Tue, 29 Dec 2026 01:13:11 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261229-modern-nic-v1-0-f5ebe653144c@gmail.com/",
+      "log_file": "logs/20261229-modern-nic-v1-0-f5ebe653144c_gmail.com.txt"
+    },
+    {
+      "id": "azL8YbuECkTYGAy6@humpty.home.comstyle.com",
+      "subject": "[PATCH v2] hw/pci-host/sabre: do not overwrite an active interrupt request",
+      "author": "Brad Smith <brad@comstyle.com>",
+      "date": "Mon, 28 Dec 2026 19:18:41 -0500",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/azL8YbuECkTYGAy6@humpty.home.comstyle.com/",
+      "log_file": "logs/azL8YbuECkTYGAy6_humpty.home.comstyle.com.txt"
+    },
     {
       "id": "20261228224857.9572-1-philmd@mailo.com",
       "subject": "[PATCH v3 1/6] target/microblaze: Fix reversed load/store translation",
