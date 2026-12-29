@@ -43,6 +43,13 @@ void write_file_str(const fs::path& p, std::string_view content) {
     }
 }
 
+std::string trim_ws_copy(std::string s) {
+    while (!s.empty() && (s.back() == '\n' || s.back() == '\r' || s.back() == ' ')) {
+        s.pop_back();
+    }
+    return s;
+}
+
 bool tool_available(const std::string& bin) noexcept {
     auto res = core::run_process({bin, "--version"});
     return !res.spawn_failed && res.exit_code == 0;
@@ -129,7 +136,7 @@ void prune_stale_build_dirs(const fs::path& builds_root, const fs::path& active_
     }
 }
 
-} 
+}
 
 BuildOutcome configure_and_build_qemu(
     const fs::path& worktree_dir,
@@ -144,6 +151,10 @@ BuildOutcome configure_and_build_qemu(
     const bool use_lld = tool_available("ld.lld");
     const bool use_clang = tool_available("clang") && tool_available("clang++");
     const bool use_ccache = tool_available("ccache");
+
+    if (!use_clang) {
+        sanbot::log::warn("Clang/Clang++ not found; falling back to default system C/C++ compiler (LSan/UBSan on QEMU works best with Clang)");
+    }
 
     bool rust_enabled = false;
     if (enable_rust) {
@@ -162,7 +173,8 @@ BuildOutcome configure_and_build_qemu(
 
     const bool all_targets = is_all_targets_mode(targets);
     const std::string target_list = all_targets ? "all" : join_csv(targets);
-    const std::string profile_sig = target_list + (rust_enabled ? "+rust" : "");
+    const std::string qemu_ver = trim_ws_copy(read_file_str(worktree_dir / "VERSION"));
+    const std::string profile_sig = target_list + (rust_enabled ? "+rust" : "") + "@" + qemu_ver;
     const fs::path target_stamp = build_dir / ".sanbot-targets";
     const std::string prev_sig = read_file_str(target_stamp);
 
