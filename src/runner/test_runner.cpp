@@ -46,6 +46,8 @@ std::string prepare_lsan_env(const TestRunConfig& cfg) {
     std::string lsan_env = "LSAN_OPTIONS=print_suppressions=0:exitcode=23:fast_unwind_on_malloc=0";
     if (!merged_supp.empty()) {
         lsan_env += ":suppressions=" + combined_supp.string();
+    } else {
+        sanbot::log::warn("No lsan_suppressions.txt found; known QEMU leaks may trigger LSan");
     }
     return lsan_env;
 }
@@ -80,6 +82,23 @@ bool meson_supports_max_lines(const std::vector<std::string>& base_meson_cmd) no
     const int minor = std::atoi(std::string(rest.substr(0, dot2)).c_str());
 
     return (major > 1) || (major == 1 && minor >= 5);
+}
+
+std::vector<std::string> build_qtest_binary_env(const fs::path& build_dir,
+                                                const fs::path& qemu_bin) {
+    std::vector<std::string> env = {"QTEST_QEMU_BINARY=" + qemu_bin.string()};
+    std::error_code ec;
+
+    const fs::path qemu_img = build_dir / "qemu-img";
+    if (fs::exists(qemu_img, ec)) {
+        env.push_back("QTEST_QEMU_IMG=" + qemu_img.string());
+    }
+
+    const fs::path storage_daemon = build_dir / "storage-daemon" / "qemu-storage-daemon";
+    if (fs::exists(storage_daemon, ec)) {
+        env.push_back("QTEST_QEMU_STORAGE_DAEMON_BINARY=" + storage_daemon.string());
+    }
+    return env;
 }
 
 } 
@@ -259,10 +278,12 @@ TestRunResult run_sanitized_tests(
             const fs::path qemu_bin = cfg.build_dir / ("qemu-system-" + target_arch);
             if (!fs::exists(qemu_bin)) continue;
 
+            const auto qtest_bin_env = build_qtest_binary_env(cfg.build_dir, qemu_bin);
+
             core::ProcessOptions qlist_opts;
             qlist_opts.working_dir = cfg.build_dir.string();
             qlist_opts.timeout = std::chrono::seconds(20);
-            qlist_opts.extra_env = {"QTEST_QEMU_BINARY=" + qemu_bin.string()};
+            qlist_opts.extra_env = qtest_bin_env;
             auto qlist_res = core::run_process({qos_bin.string(), "-l"}, qlist_opts);
             if (qlist_res.spawn_failed || qlist_res.timed_out || qlist_res.exit_code != 0) {
                 continue;
@@ -285,7 +306,8 @@ TestRunResult run_sanitized_tests(
             qos_opts.timeout = remaining_budget;
             qos_opts.max_output_bytes = 64 * 1024 * 1024;
             qos_opts.extra_env = base_san_env;
-            qos_opts.extra_env.push_back("QTEST_QEMU_BINARY=" + qemu_bin.string());
+            qos_opts.extra_env.insert(qos_opts.extra_env.end(),
+                                      qtest_bin_env.begin(), qtest_bin_env.end());
 
             sanbot::log::info("Running QGraph subtrees for qtest-" + target_arch + ": " + label_args);
             auto qos_res = core::run_process(qos_argv, qos_opts);
@@ -306,4 +328,4 @@ TestRunResult run_sanitized_tests(
     return out;
 }
 
-}
+} 
