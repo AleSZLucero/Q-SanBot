@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-30T15:01:23Z",
+  "generated_at": "2026-12-30T15:37:04Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261230150606.2147690-1-vsementsov@yandex-team.ru",
+      "subject": "[PATCH] migration: Keep MigrationState alive during device shutdown",
+      "author": "Vladimir Sementsov-Ogievskiy <vsementsov@yandex-team.ru>",
+      "date": "Wed, 30 Dec 2026 18:06:05 +0300",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261230150606.2147690-1-vsementsov@yandex-team.ru/",
+      "log_file": "logs/20261230150606.2147690-1-vsementsov_yandex-team.ru.txt"
+    },
     {
       "id": "179863545110.2173482.14206466289824852366@10xengineers.ai",
       "subject": "[PATCH 1/2] target/riscv: read sp with get_gpr() in cm.push and cm.pop",
