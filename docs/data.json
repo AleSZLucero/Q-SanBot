@@ -1,8 +1,32 @@
 {
-  "generated_at": "2026-12-30T13:06:35Z",
+  "generated_at": "2026-12-30T13:38:43Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "179863545110.2173482.14206466289824852366@10xengineers.ai",
+      "subject": "[PATCH 0/2] target/riscv: fix cm.push/cm.pop crash when XLEN is 32 on a 64-bit target",
+      "author": "BilalAli10x <bilal.ali@10xengineers.ai>",
+      "date": "Wed, 30 Dec 2026 17:57:31 +0500",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/179863545110.2173482.14206466289824852366@10xengineers.ai/",
+      "log_file": "logs/179863545110.2173482.14206466289824852366_10xengineers.ai.txt"
+    },
+    {
+      "id": "azUCzJ-WftKnezTH@os.inf.tu-dresden.de",
+      "subject": "[PATCH] hw/intc/arm_gicv3_cpuif: Fix MISR.VGrp0D",
+      "author": "Adam Lackorzynski <adam@l4re.org>",
+      "date": "Wed, 30 Dec 2026 14:10:36 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/azUCzJ-WftKnezTH@os.inf.tu-dresden.de/",
+      "log_file": "logs/azUCzJ-WftKnezTH_os.inf.tu-dresden.de.txt"
+    },
     {
       "id": "20261230072735.35543-1-haoyucheng2000@gmail.com",
       "subject": "[PATCH] Refactor Makefile: restore arch, helper, and tool targets information in 'make help'",
