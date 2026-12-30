@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-30T02:31:22Z",
+  "generated_at": "2026-12-30T03:01:29Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "179859765290.16416.14577085476427611956@gmail.com",
+      "subject": "[RFC PATCH stable-10.0] hide unsupported CET features",
+      "author": "koazy <koazy271@gmail.com>",
+      "date": "Wed, 30 Dec 2026 10:27:32 +0800",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-softmmu", "i386-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/179859765290.16416.14577085476427611956@gmail.com/",
+      "log_file": "logs/179859765290.16416.14577085476427611956_gmail.com.txt"
+    },
     {
       "id": "cover.1798585424.git.zhengxiuyuan3@gmail.com",
       "subject": "[PATCH 1/2] target/riscv: Fix STCE enable check in write_henvcfgh()",
