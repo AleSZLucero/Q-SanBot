@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-30T20:43:31Z",
+  "generated_at": "2026-12-30T21:10:02Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261230205558.40079-1-aliwehab@gmail.com",
+      "subject": "[PATCH v2] hw/isa/lpc_ich9: make the RCRB remap in post_load idempotent",
+      "author": "Ali Abdul Wahhab <aliwehab@gmail.com>",
+      "date": "Wed, 30 Dec 2026 20:55:58 +0000",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "i386-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261230205558.40079-1-aliwehab@gmail.com/",
+      "log_file": "logs/20261230205558.40079-1-aliwehab_gmail.com.txt"
+    },
     {
       "id": "20261230195029.3992198-1-shane@shaner.life",
       "subject": "[PATCH] nbd/server: Send hole replies for allocated extents that read as zero",
