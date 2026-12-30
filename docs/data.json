@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-30T00:31:26Z",
+  "generated_at": "2026-12-30T01:03:48Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "cover.1798585424.git.zhengxiuyuan3@gmail.com",
+      "subject": "[PATCH 1/2] target/riscv: Fix STCE enable check in write_henvcfgh()",
+      "author": "Xiuyuan Zheng <zhengxiuyuan3@gmail.com>",
+      "date": "Tue, 29 Dec 2026 23:37:13 +0000",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/cover.1798585424.git.zhengxiuyuan3@gmail.com/",
+      "log_file": "logs/cover.1798585424.git.zhengxiuyuan3_gmail.com.txt"
+    },
     {
       "id": "20261229224623.28772-1-philmd@mailo.com",
       "subject": "[PATCH] target/sparc: Drop the IVEC trap request once the slot is free",
