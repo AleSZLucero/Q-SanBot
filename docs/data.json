@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-30T21:31:38Z",
+  "generated_at": "2026-12-30T22:02:39Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "tencent_E7DE8BD510CDAF8E20673FC1A9F36D1A9C07@qq.com",
+      "subject": "[PATCH] accel/tcg: Always call cpu_exec_exit() in cpu_exec_step_atomic()",
+      "author": "Quintin Kong <quintin.kong@foxmail.com>",
+      "date": "Wed, 30 Dec 2026 16:34:58 -0500",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/tencent_E7DE8BD510CDAF8E20673FC1A9F36D1A9C07@qq.com/",
+      "log_file": "logs/tencent_E7DE8BD510CDAF8E20673FC1A9F36D1A9C07_qq.com.txt"
+    },
     {
       "id": "20261230205558.40079-1-aliwehab@gmail.com",
       "subject": "[PATCH v2] hw/isa/lpc_ich9: make the RCRB remap in post_load idempotent",
