@@ -1,8 +1,32 @@
 {
-  "generated_at": "2026-12-30T03:31:21Z",
+  "generated_at": "2026-12-30T04:04:43Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "tencent_F8AC626A8674543A53087E9CC3D1A8F5CE0A@qq.com",
+      "subject": "[PATCH] linux-user/i386: Clear the direction flag for signal handlers",
+      "author": "Quintin Kong <quintin.kong@foxmail.com>",
+      "date": "Tue, 29 Dec 2026 22:39:16 -0500",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user", "hexagon-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/tencent_F8AC626A8674543A53087E9CC3D1A8F5CE0A@qq.com/",
+      "log_file": "logs/tencent_F8AC626A8674543A53087E9CC3D1A8F5CE0A_qq.com.txt"
+    },
+    {
+      "id": "20261230035817.4057284-1-jcmvbkbc@gmail.com",
+      "subject": "[PATCH 1/5] target/xtensa: fix boolean register use in translate_compare_*",
+      "author": "Max Filippov <jcmvbkbc@gmail.com>",
+      "date": "Tue, 29 Dec 2026 19:58:13 -0800",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["rx-softmmu", "avr-softmmu", "sh4-softmmu", "or1k-softmmu", "microblaze-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261230035817.4057284-1-jcmvbkbc@gmail.com/",
+      "log_file": "logs/20261230035817.4057284-1-jcmvbkbc_gmail.com.txt"
+    },
     {
       "id": "179859765290.16416.14577085476427611956@gmail.com",
       "subject": "[RFC PATCH stable-10.0] hide unsupported CET features",
