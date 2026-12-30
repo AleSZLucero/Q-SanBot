@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-30T05:31:13Z",
+  "generated_at": "2026-12-30T06:05:00Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261230054939.2760302-1-jamin_lin@aspeedtech.com",
+      "subject": "[PATCH v1 01/27] hw/intc/aspeed_intc: Start the AST2700 registers at offset 0",
+      "author": "Jamin Lin <jamin_lin@aspeedtech.com>",
+      "date": "Wed, 30 Dec 2026 05:49:39 +0000",
+      "inboxes": ["qemu-arm", "qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261230054939.2760302-1-jamin_lin@aspeedtech.com/",
+      "log_file": "logs/20261230054939.2760302-1-jamin_lin_aspeedtech.com.txt"
+    },
     {
       "id": "tencent_F8AC626A8674543A53087E9CC3D1A8F5CE0A@qq.com",
       "subject": "[PATCH] linux-user/i386: Clear the direction flag for signal handlers",
