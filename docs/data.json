@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-30T13:38:43Z",
+  "generated_at": "2026-12-30T14:01:40Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
     {
       "id": "179863545110.2173482.14206466289824852366@10xengineers.ai",
-      "subject": "[PATCH 0/2] target/riscv: fix cm.push/cm.pop crash when XLEN is 32 on a 64-bit target",
+      "subject": "[PATCH 1/2] target/riscv: read sp with get_gpr() in cm.push and cm.pop",
       "author": "BilalAli10x <bilal.ali@10xengineers.ai>",
       "date": "Wed, 30 Dec 2026 17:57:31 +0500",
       "inboxes": ["qemu-devel", "qemu-riscv"],
