@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-30T10:01:31Z",
+  "generated_at": "2026-12-30T10:31:39Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261230-issue-4848-v9-0-9f9056a52521@redhat.com",
+      "subject": "[PATCH v9 01/25] contrib/vhost-user-gpu: don't fence commands waiting for a reply",
+      "author": "Marc-André Lureau <marcandre.lureau@redhat.com>",
+      "date": "Wed, 30 Dec 2026 14:08:45 +0400",
+      "inboxes": ["qemu-devel"],
+      "status": "SKIPPED",
+      "error_type": "Only non-buildable files modified",
+      "targets": [],
+      "lore_url": "https://lore.kernel.org/all/20261230-issue-4848-v9-0-9f9056a52521@redhat.com/",
+      "log_file": ""
+    },
     {
       "id": "179862047803.893444.2732522687925845030@10xengineers.ai",
       "subject": "[PATCH v2 1/2] target/riscv: allow misaligned Zalasr accesses within a Zama16b granule",
