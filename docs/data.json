@@ -1,14 +1,26 @@
 {
-  "generated_at": "2026-12-31T21:36:13Z",
+  "generated_at": "2026-12-31T22:06:17Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
     {
+      "id": "20261231215620.2067480-1-peterx@redhat.com",
+      "subject": "[PATCH v3 1/9] rust/migration: Allow usize as the length of a varray",
+      "author": "Peter Xu <peterx@redhat.com>",
+      "date": "Thu, 31 Dec 2026 16:56:16 -0500",
+      "inboxes": ["qemu-arm", "qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261231215620.2067480-1-peterx@redhat.com/",
+      "log_file": "logs/20261231215620.2067480-1-peterx_redhat.com.txt"
+    },
+    {
       "id": "tencent_0D0E07E72E41E873311A875EACD55E4D9507@qq.com",
-      "subject": "[PATCH 1/4] target/arm: Check MTE tags for SVE accesses in user mode",
+      "subject": "[PATCH 0/4] target/arm: Fix missing MTE tag checks",
       "author": "Quintin Kong <quintin.kong@foxmail.com>",
       "date": "Thu, 31 Dec 2026 15:46:48 -0500",
-      "inboxes": ["qemu-devel"],
+      "inboxes": ["qemu-arm", "qemu-devel"],
       "status": "PASS",
       "error_type": null,
       "targets": ["aarch64-softmmu", "arm-softmmu"],
