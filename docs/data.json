@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-31T02:01:26Z",
+  "generated_at": "2026-12-31T02:32:44Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261231015913.1659458-1-jamin_lin@aspeedtech.com",
+      "subject": "[PATCH v10 00/19] hw/usb: Add a usbredir server transport",
+      "author": "Jamin Lin <jamin_lin@aspeedtech.com>",
+      "date": "Thu, 31 Dec 2026 01:59:28 +0000",
+      "inboxes": ["qemu-arm", "qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261231015913.1659458-1-jamin_lin@aspeedtech.com/",
+      "log_file": "logs/20261231015913.1659458-1-jamin_lin_aspeedtech.com.txt"
+    },
     {
       "id": "tencent_7BDE74E0385708AE9C67D0F8F6EAAC1E680A@qq.com",
       "subject": "[PATCH] target/s390x: Fix CSST with a one-byte store",
