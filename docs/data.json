@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T20:31:12Z",
+  "generated_at": "2026-12-31T21:01:25Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
