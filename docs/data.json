@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-31T18:01:20Z",
+  "generated_at": "2026-12-31T18:33:09Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "tencent_CC631DACCEA98209E71E34DCBD93AB299A08@qq.com",
+      "subject": "[PATCH v2 1/2] target/ppc: Check CPU features for xxspltw and xxspltib",
+      "author": "Quintin Kong <quintin.kong@foxmail.com>",
+      "date": "Thu, 31 Dec 2026 12:52:26 -0500",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["ppc64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/tencent_CC631DACCEA98209E71E34DCBD93AB299A08@qq.com/",
+      "log_file": "logs/tencent_CC631DACCEA98209E71E34DCBD93AB299A08_qq.com.txt"
+    },
     {
       "id": "PSAP153MB0600D204B835C6EB27685519E32FA@PSAP153MB0600.APCP153.PROD.OUTLOOK.COM",
       "subject": "[PATCH 1/3] backends/tpm: Add Microsoft TPM simulator (mssim) backend",
