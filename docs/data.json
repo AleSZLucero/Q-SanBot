@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-31T07:01:29Z",
+  "generated_at": "2026-12-31T07:35:04Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20261231065727.374618-1-wang.yechao255@zte.com.cn",
+      "subject": "[PATCH 0/4] target/riscv/kvm: Add SBI FWFT state sync and migration support",
+      "author": "Wang Yechao <wang.yechao255@zte.com.cn>",
+      "date": "Thu, 31 Dec 2026 14:57:10 +0800",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20261231065727.374618-1-wang.yechao255@zte.com.cn/",
+      "log_file": "logs/20261231065727.374618-1-wang.yechao255_zte.com.cn.txt"
+    },
     {
       "id": "179869314491.1383060.8296097646308768147@10xengineers.ai",
       "subject": "[PATCH] target/riscv: truncate HLVX addresses to 32 bits on RV32",
