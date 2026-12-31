@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-31T03:01:25Z",
+  "generated_at": "2026-12-31T03:32:59Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "179868714440.938399.14074233631887664381@10xengineers.ai",
+      "subject": "[PATCH] target/riscv: reset mstatus.MPP to M when U-mode is not implemented",
+      "author": "BilalAli10x <bilal.ali@10xengineers.ai>",
+      "date": "Thu, 31 Dec 2026 08:19:04 +0500",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/179868714440.938399.14074233631887664381@10xengineers.ai/",
+      "log_file": "logs/179868714440.938399.14074233631887664381_10xengineers.ai.txt"
+    },
     {
       "id": "20261231015913.1659458-1-jamin_lin@aspeedtech.com",
       "subject": "[PATCH v10 00/19] hw/usb: Add a usbredir server transport",
