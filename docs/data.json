@@ -1,8 +1,20 @@
 {
-  "generated_at": "2026-12-30T23:36:28Z",
+  "generated_at": "2026-12-31T00:03:18Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "tencent_7BDE74E0385708AE9C67D0F8F6EAAC1E680A@qq.com",
+      "subject": "[PATCH] target/s390x: Fix CSST with a one-byte store",
+      "author": "Quintin Kong <quintin.kong@foxmail.com>",
+      "date": "Wed, 30 Dec 2026 18:48:13 -0500",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["s390x-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/tencent_7BDE74E0385708AE9C67D0F8F6EAAC1E680A@qq.com/",
+      "log_file": "logs/tencent_7BDE74E0385708AE9C67D0F8F6EAAC1E680A_qq.com.txt"
+    },
     {
       "id": "tencent_F1FFB91ECD706FD36A94266747ADB385E006@qq.com",
       "subject": "[PATCH] target/ppc: Check CPU features for xxspltw and xxspltib",
