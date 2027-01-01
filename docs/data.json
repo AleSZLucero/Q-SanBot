@@ -1,8 +1,20 @@
 {
-  "generated_at": "2027-01-01T22:02:43Z",
+  "generated_at": "2027-01-01T22:32:29Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20270101220252.317413-2-deller@kernel.org",
+      "subject": "[PATCH] linux-user: Fix target msqid64_ds for 32-bit big endian architectures",
+      "author": "Helge Deller <deller@kernel.org>",
+      "date": "Fri,  1 Jan 2027 23:02:27 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user", "hexagon-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/20270101220252.317413-2-deller@kernel.org/",
+      "log_file": "logs/20270101220252.317413-2-deller_kernel.org.txt"
+    },
     {
       "id": "20270101214721.1143224-1-sun4qemu@gmail.com",
       "subject": "[PATCH 0/2] hw/ide/cmd646: fix interrupt status handling for Solaris 10 guests",
