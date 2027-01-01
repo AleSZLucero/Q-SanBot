@@ -1,8 +1,20 @@
 {
-  "generated_at": "2027-01-01T21:31:17Z",
+  "generated_at": "2027-01-01T22:02:43Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20270101214721.1143224-1-sun4qemu@gmail.com",
+      "subject": "[PATCH 0/2] hw/ide/cmd646: fix interrupt status handling for Solaris 10 guests",
+      "author": "Dmitry Pimenov <sun4qemu@gmail.com>",
+      "date": "Fri,  1 Jan 2027 22:47:20 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "x86_64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20270101214721.1143224-1-sun4qemu@gmail.com/",
+      "log_file": "logs/20270101214721.1143224-1-sun4qemu_gmail.com.txt"
+    },
     {
       "id": "20270101205514.2322866-1-pbonzini@redhat.com",
       "subject": "[PULL 01/29] win32: use __USE_MINGW_SETJMP_NON_SEH instead of overriding setjmp/longjmp",
