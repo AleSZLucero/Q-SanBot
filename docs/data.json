@@ -1,8 +1,20 @@
 {
-  "generated_at": "2027-01-01T04:01:28Z",
+  "generated_at": "2027-01-01T04:36:07Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20270101040245.948246-1-richard.henderson@linaro.org",
+      "subject": "[PATCH] target/arm: Fix GPT_NonSecureOnly test",
+      "author": "Richard Henderson <richard.henderson@linaro.org>",
+      "date": "Fri,  1 Jan 2027 15:02:45 +1100",
+      "inboxes": ["qemu-arm", "qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20270101040245.948246-1-richard.henderson@linaro.org/",
+      "log_file": "logs/20270101040245.948246-1-richard.henderson_linaro.org.txt"
+    },
     {
       "id": "tencent_A8C9AB259ADA1DB5CE278225E7C8345ABD08@qq.com",
       "subject": "[PATCH 1/3] target/arm: Reject LDRD (register) with PC as second destination",
