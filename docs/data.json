@@ -1,8 +1,20 @@
 {
-  "generated_at": "2027-01-01T18:01:37Z",
+  "generated_at": "2027-01-01T18:31:26Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20270101180401.208006-2-deller@kernel.org",
+      "subject": "[PATCH 1/2] linux-user: Fix shmctl() on sparc",
+      "author": "Helge Deller <deller@kernel.org>",
+      "date": "Fri,  1 Jan 2027 19:03:36 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "APPLY_FAILED",
+      "error_type": "git am conflict against QEMU master",
+      "targets": ["x86_64-linux-user", "aarch64-linux-user", "riscv64-linux-user", "hexagon-linux-user"],
+      "lore_url": "https://lore.kernel.org/all/20270101180401.208006-2-deller@kernel.org/",
+      "log_file": "logs/20270101180401.208006-2-deller_kernel.org.txt"
+    },
     {
       "id": "20270101161254.2300884-1-pbonzini@redhat.com",
       "subject": "[PATCH 0/5] tcg: add ternlog_vec operation",
