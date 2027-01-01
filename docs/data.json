@@ -1,8 +1,20 @@
 {
-  "generated_at": "2027-01-01T20:01:26Z",
+  "generated_at": "2027-01-01T20:34:49Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "cover.1798833218.git.qemu_oss@crudebyte.com",
+      "subject": "[PATCH v4 00/13] 9pfs: fix TOCTUA on concurrent FID-type assignments",
+      "author": "Christian Schoenebeck <qemu_oss@crudebyte.com>",
+      "date": "Fri, 1 Jan 2027 20:50:45 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/cover.1798833218.git.qemu_oss@crudebyte.com/",
+      "log_file": "logs/cover.1798833218.git.qemu_oss_crudebyte.com.txt"
+    },
     {
       "id": "20270101190322.26493-20-harshpb@linux.ibm.com",
       "subject": "[PULL 01/18] target/ppc: Register the 745's HID0 and HID1 once",
