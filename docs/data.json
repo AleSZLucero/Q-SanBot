@@ -1,8 +1,20 @@
 {
-  "generated_at": "2027-01-01T01:01:29Z",
+  "generated_at": "2027-01-01T01:36:23Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "tencent_A8C9AB259ADA1DB5CE278225E7C8345ABD08@qq.com",
+      "subject": "[PATCH 1/3] target/arm: Reject LDRD (register) with PC as second destination",
+      "author": "Quintin Kong <quintin.kong@foxmail.com>",
+      "date": "Thu, 31 Dec 2026 20:10:33 -0500",
+      "inboxes": ["qemu-arm", "qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["aarch64-softmmu", "arm-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/tencent_A8C9AB259ADA1DB5CE278225E7C8345ABD08@qq.com/",
+      "log_file": "logs/tencent_A8C9AB259ADA1DB5CE278225E7C8345ABD08_qq.com.txt"
+    },
     {
       "id": "20261231215620.2067480-1-peterx@redhat.com",
       "subject": "[PATCH v3 1/9] rust/migration: Allow usize as the length of a varray",
