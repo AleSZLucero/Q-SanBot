@@ -1,8 +1,44 @@
 {
-  "generated_at": "2027-01-01T19:01:19Z",
+  "generated_at": "2027-01-01T19:40:12Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20270101190322.26493-20-harshpb@linux.ibm.com",
+      "subject": "[PULL 01/18] target/ppc: Register the 745's HID0 and HID1 once",
+      "author": "Harsh Prateek Bora <harshpb@linux.ibm.com>",
+      "date": "Sat,  2 Jan 2027 00:33:22 +0530",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["ppc64-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20270101190322.26493-20-harshpb@linux.ibm.com/",
+      "log_file": "logs/20270101190322.26493-20-harshpb_linux.ibm.com.txt"
+    },
+    {
+      "id": "azf4bm_7thi52rwV@os.inf.tu-dresden.de",
+      "subject": "[PATCH] target/i386/tcg: Raise #NM for XSAVE* and XRSTOR if CR0.TS is set",
+      "author": "Adam Lackorzynski <adam@l4re.org>",
+      "date": "Fri, 1 Jan 2027 20:03:10 +0100",
+      "inboxes": ["qemu-devel"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["x86_64-softmmu", "i386-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/azf4bm_7thi52rwV@os.inf.tu-dresden.de/",
+      "log_file": "logs/azf4bm_7thi52rwV_os.inf.tu-dresden.de.txt"
+    },
+    {
+      "id": "20270101191127.2676330-1-heinrich.schuchardt@canonical.com",
+      "subject": "[PATCH 1/1] hw/riscv/boot: load firmware with load_rom",
+      "author": "Heinrich Schuchardt <heinrich.schuchardt@canonical.com>",
+      "date": "Fri,  1 Jan 2027 20:11:27 +0100",
+      "inboxes": ["qemu-devel", "qemu-riscv"],
+      "status": "PASS",
+      "error_type": null,
+      "targets": ["riscv64-softmmu", "riscv32-softmmu"],
+      "lore_url": "https://lore.kernel.org/all/20270101191127.2676330-1-heinrich.schuchardt@canonical.com/",
+      "log_file": "logs/20270101191127.2676330-1-heinrich.schuchardt_canonical.com.txt"
+    },
     {
       "id": "20270101180401.208006-2-deller@kernel.org",
       "subject": "[PATCH 1/2] linux-user: Fix shmctl() on sparc",
