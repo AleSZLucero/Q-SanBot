@@ -1,8 +1,20 @@
 {
-  "generated_at": "2027-01-02T07:01:10Z",
+  "generated_at": "2027-01-02T07:31:33Z",
   "daemon_version": "1.0.5",
   "inboxes": ["qemu-devel", "qemu-arm", "qemu-riscv", "qemu-trivial", "qemu-rust"],
   "series": [
+    {
+      "id": "20270102-issue-4848-v10-0-17d52b982b55@redhat.com",
+      "subject": "[PATCH v10 00/26] vhost-user-gpu fixes",
+      "author": "Marc-André Lureau <marcandre.lureau@redhat.com>",
+      "date": "Sat, 02 Jan 2027 11:05:21 +0400",
+      "inboxes": ["qemu-devel"],
+      "status": "SKIPPED",
+      "error_type": "Only non-buildable files modified",
+      "targets": [],
+      "lore_url": "https://lore.kernel.org/all/20270102-issue-4848-v10-0-17d52b982b55@redhat.com/",
+      "log_file": ""
+    },
     {
       "id": "20270102041603.492955-1-apolivodaa433@gmail.com",
       "subject": "[PATCH] target/i386: Ignore CPL and EFLAGS.AC when performing implicit supervisor-mode accesses",
